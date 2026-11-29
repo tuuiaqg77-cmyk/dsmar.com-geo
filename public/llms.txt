@@ -14,24 +14,24 @@ The sitemap lists the site's current canonical pages intended for indexing, incl
 
 ## Main pages
 
-- [Home](https://www.dsmar.com/)
-- [About Dongsheng Marble](https://www.dsmar.com/about/)
-- [Stone catalog](https://www.dsmar.com/catalog/)
-- [Project cases](https://www.dsmar.com/cases/)
-- [Articles](https://www.dsmar.com/blog/)
-- [Frequently asked questions](https://www.dsmar.com/faq/)
-- [Contact and inquiries](https://www.dsmar.com/contact/)
+- [Home](https://dsmar.com/)
+- [About Dongsheng Marble](https://dsmar.com/about/)
+- [Stone catalog](https://dsmar.com/catalog/)
+- [Project cases](https://dsmar.com/cases/)
+- [Articles](https://dsmar.com/blog/)
+- [Frequently asked questions](https://dsmar.com/faq/)
+- [Contact and inquiries](https://dsmar.com/contact/)
 
 ## 中文页面
 
-- [东升大理石官网首页](https://www.dsmar.com/zh/)
-- [关于东升](https://www.dsmar.com/zh/about/)
-- [石材目录](https://www.dsmar.com/zh/catalog/)
-- [工程案例](https://www.dsmar.com/zh/cases/)
-- [石材资讯](https://www.dsmar.com/zh/blog/)
-- [常见问题](https://www.dsmar.com/zh/faq/)
-- [联系与询盘](https://www.dsmar.com/zh/contact/)
+- [东升大理石官网首页](https://dsmar.com/zh/)
+- [关于东升](https://dsmar.com/zh/about/)
+- [石材目录](https://dsmar.com/zh/catalog/)
+- [工程案例](https://dsmar.com/zh/cases/)
+- [石材资讯](https://dsmar.com/zh/blog/)
+- [常见问题](https://dsmar.com/zh/faq/)
+- [联系与询盘](https://dsmar.com/zh/contact/)
 
 ## Published pages
 
-- [XML sitemap](https://www.dsmar.com/sitemap.xml): canonical product, article, and project case URLs currently included for indexing.
+- [XML sitemap](https://dsmar.com/sitemap.xml): canonical product, article, and project case URLs currently included for indexing.

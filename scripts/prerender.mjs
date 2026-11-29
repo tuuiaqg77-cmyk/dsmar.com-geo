@@ -4,7 +4,7 @@ import { createServer } from "vite";
 
 const root = process.cwd();
 const dist = path.join(root, "dist");
-const siteUrl = "https://www.dsmar.com";
+const siteUrl = "https://dsmar.com";
 const resourceUrl = (pathname) => new URL(pathname, siteUrl).toString();
 const escapeHtml = (value) => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const escapeXml = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;");

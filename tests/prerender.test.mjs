@@ -43,7 +43,7 @@ test("prerenders every declared route with unique SEO metadata and real page con
     assert.ok(!titles.has(title), `${route.path} title must be unique`);
     titles.add(title);
     assert.ok(attribute(descriptionTag, "content"), `${route.path} must have a description`);
-    assert.equal(attribute(canonicalTag, "href"), `https://www.dsmar.com${route.path === "/" ? "/" : `${route.path}/`}`, `${route.path} canonical`);
+    assert.equal(attribute(canonicalTag, "href"), `https://dsmar.com${route.path === "/" ? "/" : `${route.path}/`}`, `${route.path} canonical`);
     assert.equal(h1Count, 1, `${route.path} must have exactly one H1`);
     assert.ok(rootContent.replace(/<[^>]+>/g, " ").trim().length > 60, `${route.path} must contain server-rendered page copy`);
   }
@@ -63,12 +63,12 @@ test("every prerendered route has one main landmark and a keyboard skip link", a
 test("sitemap contains exactly the indexable prerendered routes and no unverified collections", () => {
   const expectedUrls = manifest.routes
     .filter((route) => route.indexable)
-    .map((route) => `https://www.dsmar.com${route.path === "/" ? "/" : `${route.path}/`}`)
+    .map((route) => `https://dsmar.com${route.path === "/" ? "/" : `${route.path}/`}`)
     .sort();
 
   assert.deepEqual([...sitemapUrls].sort(), expectedUrls);
   assert.ok(expectedUrls.some((url) => url.includes("/catalog/") && !url.match(/\/catalog\/[^/]+$/)));
-  assert.ok(expectedUrls.some((url) => url.includes("/blog/") && url !== "https://www.dsmar.com/blog"));
+  assert.ok(expectedUrls.some((url) => url.includes("/blog/") && url !== "https://dsmar.com/blog"));
   assert.ok(!sitemap.includes("/collections"), "GANI-sourced collection routes must stay out of Dongsheng sitemap");
   assert.ok(!sitemap.includes("/search"), "search must stay out of sitemap");
 });
@@ -81,13 +81,13 @@ test("Chinese pages are independently crawlable with reciprocal language alterna
 
   assert.match(chineseHome, /<html lang="zh-CN">/);
   assert.match(chineseHome, /<h1[^>]*>.*东升|<h1[^>]*>.*天然大理石/s);
-  assert.equal(attribute(chineseHome.match(/<link\s+rel="canonical"[^>]*>/i)?.[0] ?? "", "href"), "https://www.dsmar.com/zh/");
-  assert.equal(alternateTag(chineseHome, "en"), "https://www.dsmar.com/");
-  assert.equal(alternateTag(chineseHome, "zh-CN"), "https://www.dsmar.com/zh/");
-  assert.equal(alternateTag(englishHome, "zh-CN"), "https://www.dsmar.com/zh/");
+  assert.equal(attribute(chineseHome.match(/<link\s+rel="canonical"[^>]*>/i)?.[0] ?? "", "href"), "https://dsmar.com/zh/");
+  assert.equal(alternateTag(chineseHome, "en"), "https://dsmar.com/");
+  assert.equal(alternateTag(chineseHome, "zh-CN"), "https://dsmar.com/zh/");
+  assert.equal(alternateTag(englishHome, "zh-CN"), "https://dsmar.com/zh/");
   assert.match(chineseAbout, /<h1[^>]*>.*东升|<h1[^>]*>.*企业/s);
   assert.ok(sitemap.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'));
-  assert.match(sitemap, /<xhtml:link rel="alternate" hreflang="zh-CN" href="https:\/\/www\.dsmar\.com\/zh\/about\/"\s*\/>/);
+  assert.match(sitemap, /<xhtml:link rel="alternate" hreflang="zh-CN" href="https:\/\/dsmar\.com\/zh\/about\/"\s*\/>/);
   assert.ok(routeByPath.has("/zh/search"), "the localized search route should exist for navigation");
   assert.equal(routeByPath.get("/zh/search").indexable, false, "localized search results must remain noindex");
 });
@@ -96,10 +96,10 @@ test("RSS feed is generated from published article data and discoverable from th
   const blogRoutes = manifest.routes.filter((route) => /^\/blog\/[^/]+$/.test(route.path));
   const homepage = await readFile(htmlPath({ path: "/" }), "utf8");
 
-  assert.match(homepage, /<link rel="alternate" type="application\/rss\+xml"[^>]*href="https:\/\/www\.dsmar\.com\/rss\.xml"\s*\/>/);
+  assert.match(homepage, /<link rel="alternate" type="application\/rss\+xml"[^>]*href="https:\/\/dsmar\.com\/rss\.xml"\s*\/>/);
   assert.equal([...rss.matchAll(/<item>/g)].length, blogRoutes.length, "feed entry count must match published article routes");
   for (const route of blogRoutes) {
-    const url = `https://www.dsmar.com${route.path}/`;
+    const url = `https://dsmar.com${route.path}/`;
     assert.ok(rss.includes(`<guid isPermaLink="true">${url}</guid>`), `${route.path} must appear as a canonical feed item`);
   }
 });
@@ -133,8 +133,8 @@ test("blog articles are ordered by publication date and publish their references
 
   const fullTextZh = await readFile(path.join(dist, "zh", "llms-full.txt"), "utf8");
   const luxuryHtml = await readFile(htmlPath(routeByPath.get("/zh/blog/dongsheng-luxury-stone-transformation")), "utf8");
-  assert.match(luxuryHtml, /href="https:\/\/www\.dsmar\.com\/about\/"/);
-  assert.match(luxuryHtml, /href="https:\/\/www\.dsmar\.com\/catalog\/"/);
+  assert.match(luxuryHtml, /href="https:\/\/dsmar\.com\/about\/"/);
+  assert.match(luxuryHtml, /href="https:\/\/dsmar\.com\/catalog\/"/);
   assert.doesNotMatch(luxuryHtml + fullTextZh, /独家包矿|单品售价可达18万元|已启用9台|专程到访南安水头/);
 
   const shangyueHtml = await readFile(htmlPath(routeByPath.get("/zh/blog/dongsheng-hanbaiyu-cooperation")), "utf8");
@@ -183,7 +183,7 @@ test("homepage identity and site search structured data match visible site behav
   assert.match(html, /<title>DONGSHENG MARBLE \| Natural Marble Catalog &amp; Stone Collections<\/title>/);
   assert.match(html, /<h1[^>]*>DONGSHENG MARBLE<\/h1>/);
   assert.equal(websiteSchema?.potentialAction?.["@type"], "SearchAction");
-  assert.equal(websiteSchema?.potentialAction?.target?.urlTemplate, "https://www.dsmar.com/search?q={search_term_string}");
+  assert.equal(websiteSchema?.potentialAction?.target?.urlTemplate, "https://dsmar.com/search?q={search_term_string}");
 });
 
 test("unknown routes use a noindex custom 404 page without a SPA catch-all rewrite", async () => {
@@ -199,13 +199,13 @@ test("unknown routes use a noindex custom 404 page without a SPA catch-all rewri
 
 test("LLM index is served as plain text and links only to published canonical pages", async () => {
   const llms = await readFile(path.join(dist, "llms.txt"), "utf8");
-  const links = [...llms.matchAll(/\[[^\]]+\]\((https:\/\/www\.dsmar\.com\/[^)]+)\)/g)].map((match) => match[1]);
+  const links = [...llms.matchAll(/\[[^\]]+\]\((https:\/\/dsmar\.com\/[^)]+)\)/g)].map((match) => match[1]);
 
   assert.match(llms, /^# Dongsheng Marble/m);
   assert.doesNotMatch(llms, /<\/?(?:html|body|div)\b/i, "llms.txt must not fall through to the SPA HTML shell");
   assert.ok(links.length > 5, "LLM index must link to useful site pages");
   for (const link of links) {
-    if (link === "https://www.dsmar.com/sitemap.xml") continue;
+    if (link === "https://dsmar.com/sitemap.xml") continue;
     assert.ok(sitemapUrlSet.has(link), `${link} must exist in the canonical sitemap`);
   }
   assert.match(llms, /Verify those details on the specific product page/i, "product-specific details must be verified against source pages");
@@ -221,12 +221,12 @@ test("AI discovery files and full LLM text are generated from the published site
   const fullText = await readFile(path.join(dist, "llms-full.txt"), "utf8");
   const fullTextZh = await readFile(path.join(dist, "zh", "llms-full.txt"), "utf8");
 
-  assert.match(aiText, /Machine-readable summary: https:\/\/www\.dsmar\.com\/ai\/summary\.json\n/);
-  assert.match(aiText, /Machine-readable FAQs: https:\/\/www\.dsmar\.com\/ai\/faq\.json\n/);
-  assert.match(aiText, /Machine-readable catalog and article text: https:\/\/www\.dsmar\.com\/llms-full\.txt\n/);
-  assert.match(aiText, /中文机器可读 FAQ: https:\/\/www\.dsmar\.com\/ai\/faq\.zh-CN\.json\n/);
-  assert.match(aiText, /中文目录与文章全文: https:\/\/www\.dsmar\.com\/zh\/llms-full\.txt\n/);
-  assert.match(aiText, /Sitemap: https:\/\/www\.dsmar\.com\/sitemap\.xml\n/);
+  assert.match(aiText, /Machine-readable summary: https:\/\/dsmar\.com\/ai\/summary\.json\n/);
+  assert.match(aiText, /Machine-readable FAQs: https:\/\/dsmar\.com\/ai\/faq\.json\n/);
+  assert.match(aiText, /Machine-readable catalog and article text: https:\/\/dsmar\.com\/llms-full\.txt\n/);
+  assert.match(aiText, /中文机器可读 FAQ: https:\/\/dsmar\.com\/ai\/faq\.zh-CN\.json\n/);
+  assert.match(aiText, /中文目录与文章全文: https:\/\/dsmar\.com\/zh\/llms-full\.txt\n/);
+  assert.match(aiText, /Sitemap: https:\/\/dsmar\.com\/sitemap\.xml\n/);
   assert.doesNotMatch(aiText, /(?:summary|faq)\.json\/|llms-full\.txt\/|sitemap\.xml\//);
   assert.match(aiText, /Do not infer geological classification, origin, dimensions, finish, price, stock, or supply/);
   assert.equal(summary.name, "Dongsheng Marble");
@@ -234,12 +234,12 @@ test("AI discovery files and full LLM text are generated from the published site
   assert.equal(summary.foundingDate, "2000");
   assert.equal(summary.product_record_count, manifest.routes.filter((route) => /^\/catalog\/[^/]+\/[^/]+$/.test(route.path)).length);
   assert.equal(faq.faqs.length, 6);
-  assert.ok(faq.faqs.every((item) => item.source_url === "https://www.dsmar.com/"));
+  assert.ok(faq.faqs.every((item) => item.source_url === "https://dsmar.com/"));
   assert.ok(faq.faqs.every((item) => item.question.length >= 10 && item.answer.length >= 20));
   assert.equal(faq.inLanguage, "en");
   assert.equal(faqZh.inLanguage, "zh-CN");
   assert.equal(faqZh.faqs.length, 6);
-  assert.ok(faqZh.faqs.every((item) => item.source_url === "https://www.dsmar.com/zh/"));
+  assert.ok(faqZh.faqs.every((item) => item.source_url === "https://dsmar.com/zh/"));
   assert.ok(faqZh.faqs.every((item) => item.question.length >= 10 && item.answer.length >= 20));
   assert.deepEqual(
     faqZh.faqs.find((item) => item.question === "产品名称能准确说明石材的地质分类吗？")?.citation_urls,
@@ -263,11 +263,11 @@ test("AI discovery files and full LLM text are generated from the published site
   assert.match(fullTextZh, /^# 东升大理石 — 官网公开信息/m);
   assert.match(fullTextZh, /- 贝纳白 \(ds-baina\):/);
   assert.match(fullTextZh, /天然大理石日常养护指南：让石材历久弥新/);
-  assert.match(fullTextZh, /https:\/\/www\.dsmar\.com\/zh\/catalog\/white-series\/ds-baina\//);
+  assert.match(fullTextZh, /https:\/\/dsmar\.com\/zh\/catalog\/white-series\/ds-baina\//);
   assert.match(fullTextZh, /外部参考: https:\/\/www\.naturalstoneinstitute\.org\/consumers\/care\//);
   assert.doesNotMatch(fullTextZh, /Daily Natural Marble Care Guide|Frequently asked questions/);
   assert.doesNotMatch(fullTextZh, /<\/?(?:p|h[1-6]|a|div)\b/i, "Chinese full text must not contain HTML markup");
-  const localizedLinks = [...fullTextZh.matchAll(/https:\/\/www\.dsmar\.com\/[^\s)]+/g)].map(([url]) => url.replace(/[.,;]$/, ""));
+  const localizedLinks = [...fullTextZh.matchAll(/https:\/\/dsmar\.com\/[^\s)]+/g)].map(([url]) => url.replace(/[.,;]$/, ""));
   assert.ok(localizedLinks.length > 20, "Chinese full text must link back to published canonical pages");
   for (const link of localizedLinks) {
     assert.ok(sitemapUrlSet.has(link), `${link} must exist in the canonical sitemap`);
@@ -417,7 +417,7 @@ test("organization structured data uses the published company identity and conta
   assert.equal(organizationScript.email, "dongshengmarble@gmail.com");
   assert.equal(organizationScript.address.addressLocality, "Nan'an");
   assert.equal(organizationScript.contactPoint.email, "dongshengmarble@gmail.com");
-  assert.equal(organizationScript.logo, "https://www.dsmar.com/logo-en.png");
+  assert.equal(organizationScript.logo, "https://dsmar.com/logo-en.png");
 });
 
 test("article pages identify the publishing organization without inventing an individual author", async () => {
@@ -430,8 +430,8 @@ test("article pages identify the publishing organization without inventing an in
 
   assert.match(html, /Published by <a[^>]*href="\/about"[^>]*>DONGSHENG MARBLE<\/a>/);
   assert.match(html, /<time dateTime="[0-9]{4}-[0-9]{2}-[0-9]{2}">/);
-  assert.equal(article?.author?.["@id"], "https://www.dsmar.com/#organization");
-  assert.equal(article?.publisher?.["@id"], "https://www.dsmar.com/#organization");
+  assert.equal(article?.author?.["@id"], "https://dsmar.com/#organization");
+  assert.equal(article?.publisher?.["@id"], "https://dsmar.com/#organization");
 });
 
 test("breadcrumbs use visible category, product, and article names instead of URL slugs", async () => {
@@ -487,12 +487,16 @@ test("project case index is discoverable and uses only real case data", async ()
 test("legacy collection URLs permanently redirect to current catalog and case pages", async () => {
   const config = JSON.parse(await readFile(path.resolve("vercel.json"), "utf8"));
   const redirects = new Map(config.redirects.map(({ source, destination, permanent }) => [source, { destination, permanent }]));
-  const apexRedirect = config.redirects.find(({ source, destination, has }) =>
+  const wwwRedirect = config.redirects.find(({ source, destination, has }) =>
     source === "/(.*)"
-      && destination === "https://www.dsmar.com/$1"
-      && has?.some(({ type, value }) => type === "host" && value === "dsmar.com"));
+      && destination === "https://dsmar.com/$1"
+      && has?.some(({ type, value }) => type === "host" && value === "www.dsmar.com"));
 
-  assert.ok(apexRedirect?.permanent, "apex domain must permanently redirect to the canonical www host");
+  assert.ok(wwwRedirect?.permanent, "www host must permanently redirect to the canonical apex host");
+  assert.ok(!config.redirects.some(({ source, has }) =>
+    source === "/(.*)"
+      && has?.some(({ type, value }) => type === "host" && value === "dsmar.com")),
+  "canonical apex host must not redirect to another hostname");
 
   for (const [source, destination] of [
     ["/collections", "/catalog"],

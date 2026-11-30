@@ -3,6 +3,27 @@
   "trailingSlash": true,
   "redirects": [
     {
+      "source": "/contact-us",
+      "destination": "https://dsmar.com/contact/",
+      "permanent": true
+    },
+    {
+      "source": "/contact-us/",
+      "destination": "https://dsmar.com/contact/",
+      "permanent": true
+    },
+    {
+      "source": "/contact-us/:path*",
+      "destination": "https://dsmar.com/contact/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www\\.dsmar\\.com" }],
+      "destination": "https://dsmar.com/:path*",
+      "permanent": true
+    },
+    {
       "source": "/collections/marble",
       "destination": "/cases",
       "permanent": true
@@ -16,12 +37,6 @@
       "source": "/collections",
       "destination": "/catalog",
       "permanent": true
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/((?!api/|src/|@vite/|@react-refresh).*)",
-      "destination": "/index.html"
     }
   ],
   "headers": [

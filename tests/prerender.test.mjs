@@ -190,6 +190,9 @@ test("legacy collection URLs permanently redirect to current catalog and case pa
   const redirects = new Map(config.redirects.map(({ source, destination, permanent }) => [source, { destination, permanent }]));
 
   for (const [source, destination] of [
+    ["/contact-us", "https://dsmar.com/contact/"],
+    ["/contact-us/", "https://dsmar.com/contact/"],
+    ["/contact-us/:path*", "https://dsmar.com/contact/:path*"],
     ["/collections", "/catalog"],
     ["/collections/product/:id", "/catalog"],
     ["/collections/marble", "/cases"],
@@ -198,4 +201,20 @@ test("legacy collection URLs permanently redirect to current catalog and case pa
     assert.ok(!routeByPath.has(source), `${source} must not ship the legacy third-party gallery`);
     assert.ok(!sitemap.includes(source), `${source} must not be in the sitemap`);
   }
+});
+
+test("unknown URLs use a dedicated noindex 404 document instead of the homepage fallback", async () => {
+  const config = JSON.parse(await readFile(path.resolve("vercel.json"), "utf8"));
+  const html = await readFile(path.join(dist, "404.html"), "utf8");
+  const robotsTag = html.match(/<meta\s+name="robots"[^>]*>/i)?.[0] ?? "";
+  const wwwRedirect = config.redirects.find((redirect) => redirect.has?.some(({ type, value }) => type === "host" && value === "www\\.dsmar\\.com"));
+
+  assert.equal(config.rewrites?.length ?? 0, 0, "a catch-all SPA rewrite would turn unknown URLs into soft 404s");
+  assert.equal(wwwRedirect?.destination, "https://dsmar.com/:path*", "www pages must redirect to the canonical apex host");
+  assert.equal(wwwRedirect?.permanent, true);
+  assert.match(html, /<title>Page Not Found \| DONGSHENG MARBLE<\/title>/);
+  assert.equal(attribute(robotsTag, "content"), "noindex, follow");
+  assert.doesNotMatch(html, /<link\s+rel="canonical"/i, "a nonexistent URL must not publish a canonical URL");
+  assert.match(html, /<h1[^>]*>Page not found<\/h1>/i);
+  assert.match(html, /Return home/);
 });

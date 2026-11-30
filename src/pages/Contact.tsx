@@ -111,7 +111,7 @@ export default function Contact() {
     phoneFallback: "拨打电话",
     attachmentFallback: "附件不会自动加入邮件，请在邮件中手动添加。",
     networkError: "网络连接失败，请检查网络后重试。您填写的内容已保留。",
-    reply: "已收到您的询价。我们会结合产品和项目需求跟进；正式报价将在材料和技术要求确认后提供。",
+    reply: "提交后，我们会结合产品和项目需求跟进；正式报价将在材料和技术要求确认后提供。",
     processTitle: "询价流程",
     process: ["提交需求", "材料和技术确认", "样品或图纸确认", "报价", "生产与检验", "包装与运输"],
   } : {
@@ -158,7 +158,7 @@ export default function Contact() {
     phoneFallback: "Call us",
     attachmentFallback: "Attachments are not added automatically. Please attach the file to your email.",
     networkError: "The network request failed. Check your connection and try again. Your information has been kept.",
-    reply: "Inquiry received. Our team will follow up on your product and project requirements; a formal quotation follows confirmation of material and technical requirements.",
+    reply: "After you submit, our team will follow up on your product and project requirements; a formal quotation follows confirmation of material and technical requirements.",
     processTitle: "Inquiry process",
     process: ["Submit your requirements", "Material and technical confirmation", "Sample or drawing approval", "Quotation", "Production and inspection", "Packing and shipment"],
   };
@@ -229,7 +229,6 @@ export default function Contact() {
 
     setSubmitted("sending");
     setErrorMessage("");
-    trackConversion("form_submit", { source: "contact_page", product_count: products.length });
     try {
       const response = await fetch("/api/inquiry/", {
         method: "POST",
@@ -242,6 +241,7 @@ export default function Contact() {
         setErrorMessage(response.status === 429 ? copy.rateLimitError : copy.serverError);
         return;
       }
+      trackConversion("form_submit", { source: "contact_page", product_count: products.length });
       setSubmitted("success");
       clearInquiryProducts();
     } catch {

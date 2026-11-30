@@ -2,6 +2,7 @@ import { useParams, Link } from "react-router-dom";
 import { blogPosts } from "../content/blog-cn";
 import { useLang } from "@/lib/i18n";
 import { optimizedImage } from "@/lib/images";
+import { localizedBrand } from "@/lib/pageSeo";
 
 export default function BlogPost() {
   const { lang, t } = useLang();
@@ -31,6 +32,7 @@ export default function BlogPost() {
               {lang === "zh" ? "发布于" : "Published "} <time dateTime={post.date}>{post.date}</time>
               {post.updatedAt && <> · {lang === "zh" ? "更新于" : "Updated "}<time dateTime={post.updatedAt}>{post.updatedAt}</time></>}
             </p>
+            <p className="text-white/70 text-[12px] mt-2">{lang === "zh" ? "作者：" : "By "}{localizedBrand(lang)}</p>
             <p className="text-white/65 text-[11px] leading-relaxed mt-3">{post.imageCaption[lang]}</p>
           </div>
         </figcaption>

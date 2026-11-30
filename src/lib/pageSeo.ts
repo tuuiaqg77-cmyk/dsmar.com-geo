@@ -398,12 +398,12 @@ export function resolvePageSeo(inputPath: string, lang: Lang = "en"): PageSeo {
     title = lang === "zh" ? "东升大理石 | 天然石材供应商" : "Dongsheng Marble | Natural Stone Supplier";
     description = lang === "zh"
       ? "东升石材事业始于1992年，公司成立于2000年，业务包括进口大理石、花岗岩荒料销售与批发，大板生产加工及进出口贸易。浏览产品目录或提交项目需求。"
-      : "Dongsheng's stone business began in 1992; the company was established in 2000 in Shuitou, Fujian. It handles imported marble and granite blocks and slab processing.";
+      : "Dongsheng's stone business began in 1992; the company was established in 2000 in Shuitou, Fujian. Its business includes imported marble and granite block wholesale, slab production and processing, and import-export trade.";
   } else if (pathname === "/about") {
     title = lang === "zh" ? "关于东升大理石 | 企业介绍" : "About Dongsheng Marble | Company Profile";
     description = lang === "zh"
       ? "福建省东升石业股份有限公司成立于2000年，石材事业始于1992年，位于福建省南安市水头镇。官网介绍业务包括进口大理石、花岗岩荒料销售与批发、大板加工及进出口贸易。"
-      : "Fujian Dongsheng Stone Industry Co., Ltd. (est. 2000) is based in Shuitou, Nan'an. Its stone business began in 1992 and covers imported marble/granite blocks and slab processing.";
+      : "Fujian Dongsheng Stone Industry Co., Ltd. was established in 2000 in Shuitou, Nan'an; its stone business began in 1992. The company lists imported marble and granite block wholesale, slab production and processing, and import-export trade.";
   } else if (pathname === "/contact") {
     title = lang === "zh" ? "联系东升大理石 | 产品与项目询盘" : "Contact Dongsheng Marble | Product and Project Inquiries";
     description = lang === "zh" ? "通过东升大理石官网提交产品、材料或项目相关询盘。" : "Send Dongsheng Marble an inquiry about products, materials, or a project.";

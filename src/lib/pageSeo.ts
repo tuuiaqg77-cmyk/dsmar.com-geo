@@ -109,8 +109,8 @@ function makeStructuredData(pathname: string, lang: Lang, image: string, pageCop
       email: "dongshengmarble@gmail.com",
       address: {
         "@type": "PostalAddress",
-        streetAddress: "Kuifeng Industrial Zone, Shuitou Town",
-        addressLocality: "Nan'an",
+        streetAddress: "15th Floor, Boutique Center, Binhai Avenue",
+        addressLocality: "Shuitou, Nan'an",
         addressRegion: "Fujian",
         addressCountry: "CN",
       },

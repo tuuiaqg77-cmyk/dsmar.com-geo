@@ -14,12 +14,12 @@ function metadataMarkup(seo, pathname) {
   const meta = [
     `<meta name="description" content="${escapeHtml(seo.description)}" />`,
     `<meta name="robots" content="${seo.robots}" />`,
-    `<link rel="canonical" href="${escapeHtml(seo.canonical)}" />`,
+    ...(seo.canonical ? [`<link rel="canonical" href="${escapeHtml(seo.canonical)}" />`] : []),
     `<meta property="og:type" content="${pageType}" />`,
     `<meta property="og:site_name" content="DONGSHENG MARBLE" />`,
     `<meta property="og:title" content="${escapeHtml(seo.title)}" />`,
     `<meta property="og:description" content="${escapeHtml(seo.description)}" />`,
-    `<meta property="og:url" content="${escapeHtml(seo.canonical)}" />`,
+    ...(seo.canonical ? [`<meta property="og:url" content="${escapeHtml(seo.canonical)}" />`] : []),
     `<meta property="og:image" content="${escapeHtml(image)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${escapeHtml(seo.title)}" />`,
@@ -28,6 +28,18 @@ function metadataMarkup(seo, pathname) {
     ...seo.structuredData.map((schema, index) => `<script type="application/ld+json" data-page-schema="${index}">${escapeJsonForHtml(schema)}</script>`),
   ];
   return meta.join("\n    ");
+}
+
+function pageHtml(template, seo, pathname, appHtml) {
+  const escapedTitle = escapeHtml(seo.title);
+  return template
+    .replace(/<html\b([^>]*)>/i, (_match, attributes) => `<html${attributes.replace(/\s+lang="[^"]*"/i, "")} lang="en">`)
+    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapedTitle}</title>`)
+    .replace(/\s*<meta\s+(?:name="(?:description|keywords|robots)"|property="(?:og:[^"]+|twitter:[^"]+)")[^>]*\/?\s*>/gi, "")
+    .replace(/\s*<link\s+(?:rel="(?:canonical|alternate)"|href="[^"]*"\s+rel="(?:canonical|alternate)")[^>]*\/?\s*>/gi, "")
+    .replace(/\s*<script\s+type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi, "")
+    .replace("</head>", `    ${metadataMarkup(seo, pathname)}\n  </head>`)
+    .replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`);
 }
 
 const vite = await createServer({
@@ -48,15 +60,7 @@ try {
   for (const route of prerenderRoutes) {
     const seo = resolvePageSeo(route.path, "en");
     const appHtml = await render(route.path);
-    const escapedTitle = escapeHtml(seo.title);
-    const html = template
-      .replace(/<html\b([^>]*)>/i, (_match, attributes) => `<html${attributes.replace(/\s+lang="[^"]*"/i, "")} lang="en">`)
-      .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapedTitle}</title>`)
-      .replace(/\s*<meta\s+(?:name="(?:description|keywords|robots)"|property="(?:og:[^"]+|twitter:[^"]+)")[^>]*\/?\s*>/gi, "")
-      .replace(/\s*<link\s+(?:rel="(?:canonical|alternate)"|href="[^"]*"\s+rel="(?:canonical|alternate)")[^>]*\/?\s*>/gi, "")
-      .replace(/\s*<script\s+type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi, "")
-      .replace("</head>", `    ${metadataMarkup(seo, route.path)}\n  </head>`)
-      .replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`);
+    const html = pageHtml(template, seo, route.path, appHtml);
 
     const outputPath = route.path === "/"
       ? path.join(dist, "index.html")
@@ -68,6 +72,17 @@ try {
       sitemapRoutes.push(`  <url><loc>${escapeHtml(seo.canonical)}</loc></url>`);
     }
   }
+
+  const notFoundSeo = {
+    ...resolvePageSeo("/__not_found__", "en"),
+    title: "Page Not Found | DONGSHENG MARBLE",
+    description: "This page was not found. Browse the Dongsheng Marble website instead.",
+    canonical: "",
+    robots: "noindex, follow",
+    structuredData: [],
+  };
+  const notFoundHtml = pageHtml(template, notFoundSeo, "/__not_found__", await render("/__not_found__"));
+  await writeFile(path.join(dist, "404.html"), notFoundHtml);
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapRoutes.join("\n")}\n</urlset>\n`;
   const faqEntries = faqData.flatMap(({ items }) => items.flatMap(({ questionKey, answerKey }) =>

@@ -18,6 +18,46 @@
       "permanent": true
     },
     {
+      "source": "/blog/korea-stone-delegation",
+      "destination": "/blog/xiamen-stone-fair-2026/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/korea-stone-delegation/",
+      "destination": "/blog/xiamen-stone-fair-2026/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/blog/korea-stone-delegation",
+      "destination": "/zh/blog/xiamen-stone-fair-2026/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/blog/korea-stone-delegation/",
+      "destination": "/zh/blog/xiamen-stone-fair-2026/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/dongsheng-chairman-visit-zhengzhou",
+      "destination": "/blog/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/dongsheng-chairman-visit-zhengzhou/",
+      "destination": "/blog/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/blog/dongsheng-chairman-visit-zhengzhou",
+      "destination": "/zh/blog/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/blog/dongsheng-chairman-visit-zhengzhou/",
+      "destination": "/zh/blog/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "www\\.dsmar\\.com" }],
       "destination": "https://dsmar.com/:path*",

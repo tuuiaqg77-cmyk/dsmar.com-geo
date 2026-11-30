@@ -241,6 +241,37 @@ test("catalog and article collection pages enumerate their real bilingual page l
   }
 });
 
+test("catalog category Product entries match localized product detail data", async () => {
+  const catalogRoutes = manifest.routes.filter((route) => /^\/catalog\/[^/]+$/.test(route.path));
+
+  for (const route of catalogRoutes) {
+    for (const pathname of [route.path, `/zh${route.path}`]) {
+      const html = await readFile(htmlPathForPath(pathname), "utf8");
+      const canonical = canonicalForPath(pathname);
+      const page = schemasIn(html).find((schema) => schema["@type"] === "CollectionPage" && schema.url === canonical);
+      const items = page?.mainEntity?.itemListElement ?? [];
+
+      assert.ok(page, `${pathname} must include its CollectionPage schema`);
+      assert.ok(items.length > 0, `${pathname} must list its published products`);
+
+      for (const { item } of items) {
+        const productUrl = new URL(item.url);
+        const productPath = productUrl.pathname.replace(/\/$/, "");
+        const productHtml = await readFile(htmlPathForPath(productPath), "utf8");
+        const product = schemasIn(productHtml).find((schema) => schema["@type"] === "Product" && schema.url === item.url);
+
+        assert.ok(product, `${pathname} product links must resolve to a Product detail schema`);
+        for (const field of ["name", "description", "category", "image", "url"]) {
+          assert.equal(item[field], product[field], `${pathname} list entry ${field} must match its detail page`);
+        }
+        assert.deepEqual(item.brand, product.brand, `${pathname} list entry brand must match its detail page`);
+        assert.equal(item.brand?.["@type"], "Brand", `${pathname} list entry must identify its brand`);
+        assert.ok(item.description.trim(), `${pathname} list entry must describe the product`);
+      }
+    }
+  }
+});
+
 test("company profile distinguishes business history from legal company founding", async () => {
   for (const pathname of ["/about", "/zh/about"]) {
     const html = await readFile(htmlPathForPath(pathname), "utf8");

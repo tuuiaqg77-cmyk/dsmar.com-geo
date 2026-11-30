@@ -98,7 +98,7 @@ test("Chinese static routes contain Chinese server-rendered copy and locale-spec
   }
 
   const home = await readFile(htmlPathForPath("/zh/"), "utf8");
-  assert.match(home, /<title>天然大理石与石材产品目录 \| 东升大理石<\/title>/);
+  assert.match(home, /<title>东升大理石 \| 天然石材供应商<\/title>/);
   const contact = await readFile(htmlPathForPath("/zh/contact"), "utf8");
   assert.match(contact, /<title>联系东升大理石 \| 产品与项目询盘<\/title>/);
 });
@@ -136,7 +136,7 @@ test("GEO resources expose official pages and bilingual FAQ data", () => {
   assert.equal(faqByLanguage.get("zh-CN").url, "https://dsmar.com/zh/faq/");
   for (const language of ["en", "zh-CN"]) {
     const page = faqByLanguage.get(language);
-    assert.equal(page.mainEntity.length, 23, `${language} FAQ must contain all 23 published questions`);
+    assert.equal(page.mainEntity.length, 24, `${language} FAQ must contain all 24 published questions`);
     for (const item of page.mainEntity) {
       assert.ok(item.name.trim(), "FAQ question must be present");
       assert.ok(item.acceptedAnswer.text.trim(), "FAQ answer must be present");
@@ -256,7 +256,7 @@ test("organization structured data uses the published company identity and conta
 
 test("breadcrumbs use visible category, product, and article names instead of URL slugs", async () => {
   const cases = [
-    ["/catalog/white-series/ds-baina", ["Marble Catalog", "WHITE SERIES", "Bena White"]],
+    ["/catalog/white-series/ds-baina", ["Stone Catalog", "WHITE SERIES", "Bena White"]],
     ["/blog/natural-marble-care-guide", ["Articles", "How to Care for Natural Marble: Cleaning, Spills and Sealing"]],
     ["/cases/ziqi-donglai", ["Stone Gallery", "Ziqi Donglai"]],
   ];

@@ -61,6 +61,8 @@ try {
   const { render, resolvePageSeo, localizedPath } = await vite.ssrLoadModule("/src/entry-server.tsx");
   const { prerenderRoutes } = await vite.ssrLoadModule("/src/lib/prerenderRoutes.ts");
   const { faqData, getFaqTranslation } = await vite.ssrLoadModule("/src/data/faq.ts");
+  const { default: catalogCategories } = await vite.ssrLoadModule("/src/data/catalog.ts");
+  const { getTranslation } = await vite.ssrLoadModule("/src/lib/i18n.tsx");
   const template = await readFile(path.join(dist, "index.html"), "utf8");
   const sitemapRoutes = [];
 
@@ -125,6 +127,69 @@ try {
     "@context": "https://schema.org",
     "@graph": faqPages,
   };
+  const getCatalogTranslation = (lang, key) => {
+    const translation = getTranslation(lang, key);
+    if (translation === key) throw new Error(`Missing catalog translation: ${key}`);
+    return translation;
+  };
+  const catalogMarkdown = [
+    "# DONGSHENG MARBLE Product Catalog",
+    "",
+    "> This bilingual index reflects products currently listed on the official website. Names and descriptions are catalog labels; they do not confirm current stock, dimensions, stone origin, finish, or price. Contact Dongsheng to confirm current availability and project requirements.",
+    "> 本双语索引根据东升官网当前展示的产品整理。名称和简介仅用于识别目录品种，不代表当前库存、尺寸、石材产地、表面加工或价格；供货信息和项目要求请联系东升确认。",
+    "",
+    ...catalogCategories.flatMap((category) => {
+      const categoryNameEn = getCatalogTranslation("en", `catalog_category_${category.key}_name`);
+      const categoryNameZh = getCatalogTranslation("zh", `catalog_category_${category.key}_name`);
+      const categoryPath = `/catalog/${category.key}/`;
+      return [
+        `## ${categoryNameEn} / ${categoryNameZh}`,
+        "",
+        `- [${categoryNameEn}](${siteUrl}${categoryPath}) · [${categoryNameZh}](${siteUrl}/zh${categoryPath})`,
+        ...category.products.map((product) => {
+          const nameEn = getCatalogTranslation("en", `catalog_product_${product.id}_name`);
+          const nameZh = getCatalogTranslation("zh", `catalog_product_${product.id}_name`);
+          const taglineEn = getCatalogTranslation("en", `catalog_product_${product.id}_tagline`);
+          const taglineZh = getCatalogTranslation("zh", `catalog_product_${product.id}_tagline`);
+          const productPath = `${categoryPath}${product.id}/`;
+          const imageUrl = new URL(product.cover, siteUrl).toString();
+          return `- **${nameEn} / ${nameZh}** (ID: ${product.id}) — ${taglineEn} / ${taglineZh} [English page](${siteUrl}${productPath}) · [中文页面](${siteUrl}/zh${productPath}) · [Image](${imageUrl})`;
+        }),
+        "",
+      ];
+    }),
+  ].join("\n");
+  const faqMarkdown = [
+    "# DONGSHENG MARBLE FAQ",
+    "",
+    "> These answers mirror the official FAQ page. Product availability and project-specific specifications must be confirmed with Dongsheng.",
+    "> 以下内容对应官网常见问题页面。产品供货和项目具体规格请向东升确认。",
+    "",
+    "## English",
+    "",
+    ...faqData.flatMap((group) => [
+      `### ${getFaqTranslation("en", group.categoryKey)}`,
+      "",
+      ...group.items.flatMap(({ questionKey, answerKey }) => [
+        `#### ${getFaqTranslation("en", questionKey)}`,
+        "",
+        getFaqTranslation("en", answerKey),
+        "",
+      ]),
+    ]),
+    "## 中文",
+    "",
+    ...faqData.flatMap((group) => [
+      `### ${getFaqTranslation("zh", group.categoryKey)}`,
+      "",
+      ...group.items.flatMap(({ questionKey, answerKey }) => [
+        `#### ${getFaqTranslation("zh", questionKey)}`,
+        "",
+        getFaqTranslation("zh", answerKey),
+        "",
+      ]),
+    ]),
+  ].join("\n");
   const llms = [
     "# DONGSHENG MARBLE",
     "",
@@ -168,6 +233,8 @@ try {
     "",
     "## Machine-readable data",
     `- [FAQ JSON-LD](${siteUrl}/ai/faq.json): Bilingual questions and answers published on the FAQ page.`,
+    `- [Product catalog (Markdown)](${siteUrl}/ai/catalog.md): Bilingual product names, catalog descriptions, product pages, and images. Availability and specifications require confirmation.`,
+    `- [FAQ (Markdown)](${siteUrl}/ai/faq.md): The published questions and answers in English and Chinese.`,
     `- [XML sitemap](${siteUrl}/sitemap.xml): Indexable pages on this website.`,
     "",
   ].join("\n");
@@ -176,6 +243,8 @@ try {
   await writeFile(path.join(dist, "prerender-manifest.json"), `${JSON.stringify({ routes: prerenderRoutes, localizedRoutes }, null, 2)}\n`);
   await mkdir(path.join(dist, "ai"), { recursive: true });
   await writeFile(path.join(dist, "ai", "faq.json"), `${JSON.stringify(faqResource, null, 2)}\n`);
+  await writeFile(path.join(dist, "ai", "catalog.md"), `${catalogMarkdown}\n`);
+  await writeFile(path.join(dist, "ai", "faq.md"), `${faqMarkdown}\n`);
   await writeFile(path.join(dist, "llms.txt"), llms);
   console.log(`Prerendered ${prerenderRoutes.length * 2} routes (${sitemapRoutes.length} indexable URLs across English and Chinese).`);
 } finally {

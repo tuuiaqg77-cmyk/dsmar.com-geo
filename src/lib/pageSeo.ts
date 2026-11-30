@@ -93,7 +93,9 @@ function makeStructuredData(pathname: string, lang: Lang, image: string) {
       "@type": "Organization",
       "@id": `${siteUrl}/#organization`,
       name: brand,
-      alternateName: "东升大理石",
+      legalName: "福建省东升石业股份有限公司",
+      alternateName: ["东升大理石", "Fujian Dongsheng Stone Industry Co., Ltd."],
+      sameAs: ["https://www.dongshengstone.com/"],
       description: lang === "zh"
         ? "主营大理石荒料采购、批发及大板生产加工。"
         : "Marble block sourcing and wholesale, plus marble slab production and processing.",

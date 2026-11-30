@@ -46,7 +46,7 @@ export default function BlogList() {
           {blogPosts.map(post => (
             <article key={post.slug} className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start border-b border-black/5 pb-10">
               <Link to={`/blog/${post.slug}`} className="overflow-hidden md:col-span-1">
-                <img src={optimizedImage(post.image)} alt={post.title[lang]} className="w-full aspect-[4/3] object-cover img-hover" loading="lazy" decoding="async" />
+                <img src={optimizedImage(post.image)} alt={post.imageAlt[lang]} className="w-full aspect-[4/3] object-cover img-hover" loading="lazy" decoding="async" />
               </Link>
               <div className="md:col-span-2">
                 <span className="text-[#e60012] text-[10px] font-bold tracking-[0.12em] uppercase">{post.category[lang]}</span>
@@ -55,7 +55,7 @@ export default function BlogList() {
                 </Link>
                 <p className="text-[var(--muted)] text-[13px] leading-relaxed mb-3">{post.summary[lang]}</p>
                 <div className="flex items-center gap-3 text-[var(--muted)] text-[11px]">
-                  <span>{post.date}</span>
+                  <time dateTime={post.date}>{post.date}</time>
                   <span>·</span>
                   <div className="flex gap-2">
                     {post.tags.map((tag) => <span key={tag.zh} className="bg-black/5 px-2 py-0.5">#{tag[lang]}</span>)}

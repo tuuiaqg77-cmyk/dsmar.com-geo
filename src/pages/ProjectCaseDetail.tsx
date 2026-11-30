@@ -40,8 +40,8 @@ export default function ProjectCaseDetail() {
   if (!projectCase) {
     return (
       <section className="max-w-[800px] mx-auto px-6 py-24 text-center">
-        <h1 className="text-[1.6rem] font-black text-[var(--ink)]">{lang === "zh" ? "案例不存在" : "Case not found"}</h1>
-        <Link to="/cases" className="inline-flex min-h-[48px] items-center mt-6 text-[#e60012] text-[13px] font-bold">{lang === "zh" ? "返回工程案例" : "Back to project cases"}</Link>
+        <h1 className="text-[1.6rem] font-black text-[var(--ink)]">{lang === "zh" ? "图集不存在" : "Gallery not found"}</h1>
+        <Link to="/cases" className="inline-flex min-h-[48px] items-center mt-6 text-[#e60012] text-[13px] font-bold">{lang === "zh" ? "返回石材图集" : "Back to stone galleries"}</Link>
       </section>
     );
   }
@@ -55,7 +55,7 @@ export default function ProjectCaseDetail() {
         <div className="absolute inset-0 bg-black/45" />
         <div className="absolute inset-0 flex items-center justify-center px-6 text-center">
           <div>
-            <p className="text-white/85 text-[12px] font-bold tracking-[0.12em] uppercase">{lang === "zh" ? "工程案例" : "Project case"}</p>
+            <p className="text-white/85 text-[12px] font-bold tracking-[0.12em] uppercase">{lang === "zh" ? "石材图集" : "Stone gallery"}</p>
             <h1 className="mt-3 text-white text-[clamp(2rem,5vw,3.5rem)] font-black">{title}</h1>
           </div>
         </div>
@@ -64,8 +64,8 @@ export default function ProjectCaseDetail() {
       <section className="max-w-[1400px] mx-auto px-6 py-14 md:py-20">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-8 md:mb-10">
           <div>
-            <p className="text-[12px] font-bold text-[#e60012] uppercase">{lang === "zh" ? "案例图集" : "Case gallery"}</p>
-            <h2 className="mt-2 text-[1.5rem] md:text-[2rem] font-black text-[var(--ink)]">{lang === "zh" ? "全部项目照片" : "All project photos"}</h2>
+            <p className="text-[12px] font-bold text-[#e60012] uppercase">{lang === "zh" ? "石材图集" : "Stone gallery"}</p>
+            <h2 className="mt-2 text-[1.5rem] md:text-[2rem] font-black text-[var(--ink)]">{lang === "zh" ? "图集照片" : "Gallery images"}</h2>
             <p className="mt-3 max-w-[760px] text-[14px] leading-relaxed text-[#555]">{description}</p>
           </div>
           <p className="text-[13px] text-[#555]">{lang === "zh" ? `共 ${projectCase.images.length} 张` : `${projectCase.images.length} photos`}</p>
@@ -87,7 +87,7 @@ export default function ProjectCaseDetail() {
         </div>
 
         <div className="pt-12 text-center">
-          <Link to="/cases" className="inline-flex min-h-[44px] items-center text-[#e60012] text-[13px] font-bold">← {lang === "zh" ? "返回工程案例" : "Back to project cases"}</Link>
+          <Link to="/cases" className="inline-flex min-h-[44px] items-center text-[#e60012] text-[13px] font-bold">← {lang === "zh" ? "返回石材图集" : "Back to stone galleries"}</Link>
         </div>
       </section>
 

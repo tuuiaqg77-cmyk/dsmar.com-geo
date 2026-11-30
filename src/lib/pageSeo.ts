@@ -308,7 +308,7 @@ export function resolvePageSeo(inputPath: string, lang: Lang = "en"): PageSeo {
   let image = "/optimized/brand-gallery/2025_12_05_14_26_IMG_0505.webp";
 
   if (pathname === "/") {
-    title = lang === "zh" ? "天然石材产品目录 | 东升大理石" : "Natural Stone Product Catalog | Dongsheng Marble";
+    title = lang === "zh" ? "东升大理石 | 天然石材供应商" : "Dongsheng Marble | Natural Stone Supplier";
     description = lang === "zh" ? "浏览东升大理石产品分类、天然石材图集与企业信息，查看产品图片并提交项目询盘。" : "Browse Dongsheng Marble product categories, natural stone galleries, company information, and project inquiry options.";
   } else if (pathname === "/about") {
     title = lang === "zh" ? "关于东升大理石 | 企业介绍" : "About Dongsheng Marble | Company Profile";

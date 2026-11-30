@@ -105,7 +105,11 @@ export default function Contact() {
     success: "询价已发送",
     successDesc: "邮件服务已接受您的询价。我们会在一个工作日内进行首次业务回复，并在材料和技术确认后提供正式报价。",
     another: "再提交一条询价",
-    serverError: "服务器未能发送询价，请稍后重试。您填写的内容已保留。",
+    serverError: "网页暂时无法接收这条询价，您填写的内容已保留。可以通过邮件继续发送，或拨打电话联系。",
+    rateLimitError: "提交次数较多，请稍后重试。您填写的内容已保留，也可以通过邮件或电话联系。",
+    emailFallback: "用邮件继续发送",
+    phoneFallback: "拨打电话",
+    attachmentFallback: "附件不会自动加入邮件，请在邮件中手动添加。",
     networkError: "网络连接失败，请检查网络后重试。您填写的内容已保留。",
     reply: "首次业务回复将在24小时内完成；正式报价将在材料和技术确认后提供。",
     processTitle: "询价流程",
@@ -148,12 +152,38 @@ export default function Contact() {
     success: "Inquiry sent",
     successDesc: "The email provider accepted your inquiry. Expect an initial business reply within 24 hours; a formal quotation follows material and technical confirmation.",
     another: "Send another inquiry",
-    serverError: "The server could not send your inquiry. Please try again. Your information has been kept.",
+    serverError: "The website could not submit this inquiry. Your entries are still here. Use the email link below or call us.",
+    rateLimitError: "There have been too many submissions. Please try again later. Your entries are still here; you can also email or call us.",
+    emailFallback: "Continue by email",
+    phoneFallback: "Call us",
+    attachmentFallback: "Attachments are not added automatically. Please attach the file to your email.",
     networkError: "The network request failed. Check your connection and try again. Your information has been kept.",
     reply: "Business reply within 24 hours. Formal quotation after material and technical confirmation.",
     processTitle: "Inquiry process",
     process: ["Submit your requirements", "Material and technical confirmation", "Sample or drawing approval", "Quotation", "Production and inspection", "Packing and shipment"],
   };
+
+  const fallbackEmailBody = [
+    `${copy.name}: ${values.name}`,
+    `${copy.email}: ${values.email}`,
+    `${copy.whatsapp}: ${values.whatsapp}`,
+    `${copy.country}: ${values.country}`,
+    `${copy.requirement}: ${values.requirement}`,
+    values.projectType && `${copy.projectType}: ${values.projectType}`,
+    values.application && `${copy.application}: ${values.application}`,
+    values.material && `${copy.material}: ${values.material}`,
+    values.dimensions && `${copy.dimensions}: ${values.dimensions}`,
+    values.quantity && `${copy.quantity}: ${values.quantity}`,
+    values.timeline && `${copy.timeline}: ${values.timeline}`,
+    values.destinationPort && `${copy.port}: ${values.destinationPort}`,
+    values.sampleRequirement && `${copy.sample}: ${values.sampleRequirement}`,
+    products.length > 0 && `${copy.askingAbout}:\n${products.map((product) => `- ${product.name}${product.code ? ` (${product.code})` : ""}: ${window.location.origin}${product.url}`).join("\n")}`,
+    attachment && `${copy.reference}: ${attachment.name} (${copy.attachmentFallback})`,
+  ].filter(Boolean).join("\n");
+  const fallbackEmailHref = `mailto:dongshengmarble@gmail.com?${new URLSearchParams({
+    subject: lang === "zh" ? "DSMAR 官网询价" : "DSMAR Website Inquiry",
+    body: fallbackEmailBody,
+  }).toString()}`;
 
   function updateValue(field: keyof FormValues, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
@@ -209,7 +239,7 @@ export default function Contact() {
       const result = await response.json() as { accepted?: boolean; id?: string; error?: string };
       if (!response.ok || !result.accepted || !result.id) {
         setSubmitted("server-error");
-        setErrorMessage(result.error || copy.serverError);
+        setErrorMessage(response.status === 429 ? copy.rateLimitError : copy.serverError);
         return;
       }
       setSubmitted("success");
@@ -342,7 +372,15 @@ export default function Contact() {
                   </div>
                 </details>
 
-                {(submitted === "server-error" || submitted === "network-error") && <p role="alert" aria-live="assertive" className="border-l-4 border-[#e60012] bg-red-50 p-4 text-[#e60012] text-[14px]">{errorMessage || (submitted === "network-error" ? copy.networkError : copy.serverError)}</p>}
+                {(submitted === "server-error" || submitted === "network-error") && (
+                  <div role="alert" aria-live="assertive" className="border-l-4 border-[#e60012] bg-red-50 p-4 text-[#e60012] text-[14px]">
+                    <p>{errorMessage || (submitted === "network-error" ? copy.networkError : copy.serverError)}</p>
+                    <div className="mt-3 flex flex-wrap gap-4 font-bold underline underline-offset-4">
+                      <a href={fallbackEmailHref}>{copy.emailFallback}</a>
+                      <a href="tel:+8613959948672" onClick={() => trackConversion("phone_click", { source: "contact_form_error" })}>{copy.phoneFallback}</a>
+                    </div>
+                  </div>
+                )}
 
                 <button type="submit" disabled={submitted === "sending" || fileState === "reading"} className="w-full min-h-[52px] px-6 bg-[#e60012] text-white text-[14px] font-black hover:bg-[#e60012] active:bg-[#e60012] disabled:bg-[#777] disabled:cursor-not-allowed">
                   {submitted === "sending" ? copy.sending : copy.submit}

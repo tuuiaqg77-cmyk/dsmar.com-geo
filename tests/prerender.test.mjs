@@ -11,6 +11,7 @@ const sitemap = await readFile(path.join(dist, "sitemap.xml"), "utf8");
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 const llms = await readFile(path.join(dist, "llms.txt"), "utf8");
 const faqResource = JSON.parse(await readFile(path.join(dist, "ai", "faq.json"), "utf8"));
+const articlesMarkdown = await readFile(path.join(dist, "ai", "articles.md"), "utf8");
 
 function htmlPath(route) {
   return htmlPathForPath(route.path);
@@ -144,7 +145,7 @@ test("GEO resources expose official pages and bilingual FAQ data", () => {
   assert.match(llms, /\[Stone Galleries\]\(https:\/\/dsmar\.com\/cases\/\):/);
   assert.match(llms, /\[石材图集\]\(https:\/\/dsmar\.com\/zh\/cases\/\):/);
   assert.doesNotMatch(llms, /Project cases|工程案例/);
-  for (const pathname of ["/about/", "/catalog/", "/cases/", "/faq/", "/blog/", "/contact/", "/ai/faq.json", "/sitemap.xml", "/zh/", "/zh/about/", "/zh/catalog/", "/zh/cases/", "/zh/faq/", "/zh/blog/", "/zh/contact/"]) {
+  for (const pathname of ["/about/", "/catalog/", "/cases/", "/faq/", "/blog/", "/contact/", "/ai/faq.json", "/ai/articles.md", "/sitemap.xml", "/zh/", "/zh/about/", "/zh/catalog/", "/zh/cases/", "/zh/faq/", "/zh/blog/", "/zh/contact/"]) {
     assert.ok(llms.includes(`https://dsmar.com${pathname}`), `llms.txt must link to ${pathname}`);
   }
 
@@ -163,6 +164,25 @@ test("GEO resources expose official pages and bilingual FAQ data", () => {
   }
   assert.ok(faqByLanguage.get("en").mainEntity.some(({ name }) => name.startsWith("What is the difference")));
   assert.ok(faqByLanguage.get("zh-CN").mainEntity.some(({ name }) => name.startsWith("天然大理石和人造石")));
+});
+
+test("AI article index lists every bilingual article, summary, date, and cited source", () => {
+  const articleRoutes = manifest.routes.filter((route) => /^\/blog\/[^/]+$/.test(route.path));
+  assert.ok(articleRoutes.length > 0, "published blog routes must exist");
+  assert.equal([...articlesMarkdown.matchAll(/^## /gm)].length, articleRoutes.length, "index must contain one section per article");
+  assert.equal([...articlesMarkdown.matchAll(/^- Sources:/gm)].length, articleRoutes.length, "each article must expose its citations");
+
+  for (const route of articleRoutes) {
+    const slug = route.path.slice("/blog/".length);
+    assert.ok(articlesMarkdown.includes(`https://dsmar.com/blog/${slug}/`), `${slug} must link to its English page`);
+    assert.ok(articlesMarkdown.includes(`https://dsmar.com/zh/blog/${slug}/`), `${slug} must link to its Chinese page`);
+  }
+
+  assert.match(articlesMarkdown, /- Published: \d{4}-\d{2}-\d{2}/);
+  assert.match(articlesMarkdown, /- Updated: \d{4}-\d{2}-\d{2}/);
+  assert.match(articlesMarkdown, /- English summary:/);
+  assert.match(articlesMarkdown, /- 中文摘要：/);
+  assert.match(articlesMarkdown, /https:\/\/www\.xmce\.org\/en\/detail\.asp\?id=16356/);
 });
 
 test("catalog and article collection pages enumerate their real bilingual page links", async () => {
@@ -261,9 +281,10 @@ test("catalog category Product entries match localized product detail data", asy
         const product = schemasIn(productHtml).find((schema) => schema["@type"] === "Product" && schema.url === item.url);
 
         assert.ok(product, `${pathname} product links must resolve to a Product detail schema`);
-        for (const field of ["name", "description", "category", "image", "url"]) {
+        for (const field of ["name", "description", "category", "url"]) {
           assert.equal(item[field], product[field], `${pathname} list entry ${field} must match its detail page`);
         }
+        assert.deepEqual(item.image, product.image, `${pathname} list entry images must match its detail page`);
         assert.deepEqual(item.brand, product.brand, `${pathname} list entry brand must match its detail page`);
         assert.equal(item.brand?.["@type"], "Brand", `${pathname} list entry must identify its brand`);
         assert.ok(item.description.trim(), `${pathname} list entry must describe the product`);
@@ -288,7 +309,7 @@ test("company profile distinguishes business history from legal company founding
 test("homepage, company profile, and FAQ metadata summarize verified facts in both languages", async () => {
   const expectations = [
     ["/", ["1992", "2000", "marble and granite blocks", "slab processing"], ["1992", "2000", "大理石、花岗岩荒料", "大板生产加工"]],
-    ["/about", ["Fujian Dongsheng Stone Industry Co., Ltd.", "Shuitou", "1992", "marble/granite blocks"], ["福建省东升石业股份有限公司", "水头镇", "1992"]],
+    ["/about", ["Fujian Dongsheng Stone Industry Co., Ltd.", "Shuitou", "1992", "marble and granite blocks"], ["福建省东升石业股份有限公司", "水头镇", "1992"]],
     ["/faq", ["natural marble", "engineered stone", "stock", "specifications"], ["天然大理石", "人造石", "库存", "规格"]],
   ];
 
@@ -501,7 +522,7 @@ test("organization structured data uses the published company identity and conta
 test("breadcrumbs use visible category, product, and article names instead of URL slugs", async () => {
   const cases = [
     ["/catalog/white-series/ds-baina", ["Stone Catalog", "WHITE SERIES", "Bena White"]],
-    ["/blog/natural-marble-care-guide", ["Articles", "How to Care for Natural Marble: Cleaning, Spills and Sealing"]],
+    ["/blog/natural-marble-care-guide", ["Articles", "Natural Marble Care: Cleaning, Spills and Sealing"]],
     ["/cases/ziqi-donglai", ["Stone Gallery", "Ziqi Donglai"]],
   ];
 

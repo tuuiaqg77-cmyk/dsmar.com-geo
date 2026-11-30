@@ -6,11 +6,11 @@ import { projectCases } from "@/data/projectCases";
 import LazyCatalogSection from "./CatalogSection";
 
 const slides = [
-  { img: "/hero-slides/desktop-hero-1.jpg", mobileImg: "/optimized/hero-slides/mobile-hero-1.webp", titEn: "DONGSHENG MARBLE", titleKey: "home_slide_heritage_title", descriptionKey: "home_slide_heritage_desc", href: "/about" },
-  { img: "/optimized/project-cases/ziqi-donglai.webp", mobileImg: "/optimized/project-cases/ziqi-donglai.webp", titEn: "STONE GALLERIES", titleKey: "home_project_cases_title", descriptionKey: "home_project_cases_desc", href: "/cases" },
-  { img: "/hero-slides/hero-desktop-2.jpg", mobileImg: "/optimized/hero-slides/mobile-hero-3.webp", titEn: "GLOBAL SOURCING", titleKey: "home_slide_sourcing_title", descriptionKey: "home_slide_sourcing_desc", href: "/catalog" },
-  { img: "/hero-slides/hero-desktop-3.jpg", mobileImg: "/optimized/hero-slides/mobile-hero-4.webp", titEn: "COMPLETE CHAIN", titleKey: "home_slide_chain_title", descriptionKey: "home_slide_chain_desc", href: "/catalog" },
-  { img: "/hero-slides/hero-desktop-4.jpg", mobileImg: "/optimized/hero-slides/mobile-hero-5.webp", titEn: "QUANZHOU TOP 100 · 2025 & 2024", titleKey: "home_slide_taxpayer_title", descriptionKey: "home_slide_taxpayer_desc", href: "/about" },
+  { img: "/hero-slides/desktop-hero-1.jpg", mobileImg: "/optimized/hero-slides/mobile-hero-1.webp", altZh: "立信石材城航拍外观，入口标有东升石材标识", altEn: "Aerial view of Lixin Stone City with Dongsheng Stone signage.", titEn: "DONGSHENG MARBLE", titleKey: "home_slide_heritage_title", descriptionKey: "home_slide_heritage_desc", href: "/about" },
+  { img: "/optimized/project-cases/ziqi-donglai.webp", mobileImg: "/optimized/project-cases/ziqi-donglai.webp", altZh: "紫气东来大理石纹理与室内空间效果图", altEn: "Interior design rendering featuring the Ziqi Donglai marble pattern.", titEn: "STONE GALLERIES", titleKey: "home_project_cases_title", descriptionKey: "home_project_cases_desc", href: "/cases" },
+  { img: "/hero-slides/hero-desktop-2.jpg", mobileImg: "/optimized/hero-slides/mobile-hero-3.webp", altZh: "室内展厅中成排陈列的白色石材大板", altEn: "Rows of white stone slabs displayed in an indoor showroom.", titEn: "GLOBAL SOURCING", titleKey: "home_slide_sourcing_title", descriptionKey: "home_slide_sourcing_desc", href: "/catalog" },
+  { img: "/hero-slides/hero-desktop-3.jpg", mobileImg: "/optimized/hero-slides/mobile-hero-4.webp", altZh: "展厅内陈列的天然石材大板和石材家具", altEn: "Natural stone slabs and stone furniture displayed in a showroom.", titEn: "COMPLETE CHAIN", titleKey: "home_slide_chain_title", descriptionKey: "home_slide_chain_desc", href: "/catalog" },
+  { img: "/hero-slides/hero-desktop-4.jpg", mobileImg: "/optimized/hero-slides/mobile-hero-5.webp", altZh: "高顶展厅中成排陈列的石材大板", altEn: "Rows of stone slabs displayed in a high-ceiling showroom.", titEn: "QUANZHOU TOP 100 · 2025 & 2024", titleKey: "home_slide_taxpayer_title", descriptionKey: "home_slide_taxpayer_desc", href: "/about" },
 ];
 
 export default function Home() {
@@ -56,7 +56,7 @@ export default function Home() {
                 <source media="(max-width: 767px)" srcSet={slide.mobileImg} />
                 <img
                   {...responsiveImage(slide.img)}
-                  alt=""
+                  alt={lang === "zh" ? slide.altZh : slide.altEn}
                   loading="eager"
                   fetchPriority={index === 0 ? "high" : "auto"}
                   decoding="async"

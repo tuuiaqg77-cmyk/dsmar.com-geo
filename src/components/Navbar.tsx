@@ -77,7 +77,7 @@ export default function Navbar() {
     { label: t("nav_home"), href: "/" },
     { label: t("nav_stone_market"), href: "/cases" },
     {
-      label: t("nav_mine_direct"),
+      label: t("nav_products"),
       href: "/catalog",
       children: [
         { label: t("nav_white_series"), href: "/catalog/white-series" },

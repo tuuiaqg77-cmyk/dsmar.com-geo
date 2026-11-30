@@ -8,6 +8,7 @@ const sources = {
   taxpayer2025: "https://www.quanzhou.gov.cn/zfb/xxgk/zfxxgkzl/zfxxgkml/srmzfxxgkml/fpjyylshzc/202603/P020260313464297066973.pdf",
   taxpayer2024: "https://www.quanzhou.gov.cn/zfb/xxgk/zfxxgkzl/zfxxgkml/srmzfxxgkml/yzdggqtxx/202502/t20250213_3139452.htm",
   industry2022: "https://gxj.quanzhou.gov.cn/zwgk/tzgg/202210/t20221019_2788897.htm",
+  creditCode: "https://sthjj.quanzhou.gov.cn/xxgk/wryxxgk/jczf/202411/t20241119_3106334.htm",
   company2020: "https://www.dongshengstone.com/zh/newsshow?categoryId=D2&id=175",
 };
 
@@ -38,6 +39,11 @@ export default function About() {
           <p>{t("about_story_p2")}</p>
           <p>{t("about_story_p3")}</p>
           <a href={sources.history} target="_blank" rel="noreferrer" className="inline-block text-[13px] text-[#e60012] underline underline-offset-4">{t("about_history_source")}</a>
+        </div>
+        <div className="mt-7 border-l-2 border-[#e60012] pl-4">
+          <p className="text-[12px] text-[#737373]">{t("about_credit_code_label")}</p>
+          <p className="mt-1 text-[15px] font-semibold tracking-[0.04em] text-[#111111]">913500007173914836</p>
+          <a href={sources.creditCode} target="_blank" rel="noreferrer" className="mt-2 inline-block text-[12px] text-[#e60012] underline underline-offset-4">{t("about_credit_code_source")}</a>
         </div>
         <div className="mt-10 overflow-hidden"><img src={optimizedImage("/catalog-products/dongsheng-about/page-02.jpg")} alt={t("about_company_profile_image_alt")} className="w-full h-auto object-cover" loading="lazy" decoding="async" /></div>
       </section>

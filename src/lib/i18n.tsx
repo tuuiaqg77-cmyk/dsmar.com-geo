@@ -92,6 +92,8 @@ const translations: Record<string, { zh: string; en: string }> = {
   "about_story_p1": { zh: "东升石材事业始于1992年，福建省东升石业股份有限公司成立于2000年，位于福建省南安市水头镇。", en: "Dongsheng’s stone business began in 1992. Fujian Dongsheng Stone Industry Co., Ltd. was established in 2000 and is located in Shuitou, Nan'an, Fujian." },
   "about_story_p2": { zh: "官网介绍的业务包括进口大理石、花岗岩荒料销售与批发，大理石、花岗岩大板生产加工，以及进出口贸易。具体产品、库存和项目供货情况，请向东升确认。", en: "The company lists sales and wholesale of imported marble and granite blocks, marble and granite slab production and processing, and import-export trade. Confirm specific products, stock, and project supply with Dongsheng." },
   "about_story_p3": { zh: "公司发展年份及业务信息来自东升官网介绍；企业荣誉条目附有对应的政府公示或公司来源，便于核对。", en: "Company history and business details are drawn from Dongsheng’s website. Each honor below links to its government notice or company source for verification." },
+  "about_credit_code_label": { zh: "统一社会信用代码", en: "Unified Social Credit Code" },
+  "about_credit_code_source": { zh: "来源：泉州市生态环境局公开名单", en: "Source: Quanzhou Ecology and Environment Bureau public listing" },
   "about_philosophy_label": { zh: "经营理念", en: "Business Philosophy" },
   "about_philosophy_slogan": { zh: "重合同 · 守信用 · 诚实经营", en: "HONOR CONTRACTS · KEEP PROMISES · OPERATE WITH INTEGRITY" },
   "about_philosophy_desc": { zh: "东升始终将“信誉第一、客户至上”作为经营原则，以客户满意为持续追求的目标，将诚信经营理念落实到企业管理和员工服务之中。", en: "Dongsheng has always upheld “Credibility First, Customer First” as its guiding principle. Customer satisfaction remains our long-term goal, with integrity embedded throughout company management and customer service." },

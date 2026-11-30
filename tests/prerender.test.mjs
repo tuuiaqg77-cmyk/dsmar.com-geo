@@ -326,6 +326,33 @@ test("English and Chinese homepages prerender every stone series link", async ()
   }
 });
 
+test("organization address structured data follows the page language", async () => {
+  const expectedAddresses = [
+    ["/about/", {
+      streetAddress: "15th Floor, Boutique Center, Binhai Avenue",
+      addressLocality: "Shuitou, Nan'an",
+      addressRegion: "Fujian",
+    }],
+    ["/zh/about/", {
+      streetAddress: "滨海大道精品中心15楼",
+      addressLocality: "南安市水头镇",
+      addressRegion: "福建省",
+    }],
+  ];
+
+  for (const [pathname, expected] of expectedAddresses) {
+    const html = await readFile(htmlPathForPath(pathname), "utf8");
+    const organization = schemasIn(html).find((schema) => schema["@type"] === "Organization");
+
+    assert.ok(organization, `${pathname} must include Organization structured data`);
+    assert.deepEqual(organization.address, {
+      "@type": "PostalAddress",
+      ...expected,
+      addressCountry: "CN",
+    }, `${pathname} must use the localized company address`);
+  }
+});
+
 test("product and article pages include the matching structured data type", async () => {
   const productRoutes = manifest.routes.filter((route) => /^\/catalog\/[^/]+\/[^/]+$/.test(route.path));
   const articleRoutes = manifest.routes.filter((route) => /^\/blog\/[^/]+$/.test(route.path));
@@ -459,7 +486,7 @@ test("organization structured data uses the published company identity and conta
   ]);
   assert.equal(organizationScript.telephone, "+86 139 5994 8672");
   assert.equal(organizationScript.email, "dongshengmarble@gmail.com");
-  assert.equal(organizationScript.address.addressLocality, "Nan'an");
+  assert.equal(organizationScript.address.addressLocality, "Shuitou, Nan'an");
   assert.equal(organizationScript.contactPoint.email, "dongshengmarble@gmail.com");
 
   const chineseHtml = await readFile(htmlPathForPath("/zh/"), "utf8");

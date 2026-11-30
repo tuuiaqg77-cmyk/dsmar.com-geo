@@ -229,7 +229,6 @@ export default function Contact() {
 
     setSubmitted("sending");
     setErrorMessage("");
-    trackConversion("form_submit", { source: "contact_page", product_count: products.length });
     try {
       const response = await fetch("/api/inquiry/", {
         method: "POST",
@@ -242,6 +241,7 @@ export default function Contact() {
         setErrorMessage(response.status === 429 ? copy.rateLimitError : copy.serverError);
         return;
       }
+      trackConversion("form_submit", { source: "contact_page", product_count: products.length });
       setSubmitted("success");
       clearInquiryProducts();
     } catch {

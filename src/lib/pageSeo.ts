@@ -263,6 +263,8 @@ function makeStructuredData(pathname: string, lang: Lang, image: string) {
         datePublished: post.date,
         ...(post.updatedAt ? { dateModified: post.updatedAt } : {}),
         ...(post.sources?.length ? { citation: post.sources.map((source) => source.url) } : {}),
+        articleSection: post.category[lang],
+        author: { "@id": `${siteUrl}/#organization` },
         inLanguage: lang === "zh" ? "zh-CN" : "en",
         mainEntityOfPage: canonical,
         publisher: { "@id": `${siteUrl}/#organization` },

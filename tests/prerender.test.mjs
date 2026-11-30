@@ -178,6 +178,27 @@ test("product and article pages include the matching structured data type", asyn
       }
     }
   }
+
+  for (const route of articleRoutes) {
+    for (const pathname of [route.path, `/zh${route.path}`]) {
+      const html = await readFile(htmlPathForPath(pathname), "utf8");
+      const schemas = [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>(.*?)<\/script>/gs)]
+        .map((match) => JSON.parse(match[1]));
+      const article = schemas.find((schema) => schema["@type"] === "Article");
+      const visibleCopy = decodeHtmlText(rootContent(html)
+        .replace(/<!--[\s\S]*?-->/g, "")
+        .replace(/<[^>]+>/g, " "))
+        .replace(/\s+/g, " ");
+      const expectedByline = pathname.startsWith("/zh/")
+        ? "作者：东升大理石 DONGSHENG MARBLE"
+        : "By DONGSHENG MARBLE";
+
+      assert.ok(article, `${pathname} must include Article structured data`);
+      assert.equal(article.author?.["@id"], "https://dsmar.com/#organization", `${pathname} must identify the publishing organization as author`);
+      assert.ok(article.articleSection, `${pathname} must identify its article section`);
+      assert.ok(visibleCopy.includes(expectedByline), `${pathname} must show the localized institutional byline`);
+    }
+  }
 });
 
 test("case detail pages describe their galleries and expose the actual image list", async () => {

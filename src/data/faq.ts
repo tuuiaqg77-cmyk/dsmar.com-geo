@@ -1,3 +1,6 @@
+import { catalogProductCount } from "@/data/catalog";
+import { getTranslation, type Lang } from "@/lib/i18n";
+
 export const faqData = [
   { categoryKey: "faq_category_natural", items: [
     { questionKey: "faq_natural_1_q", answerKey: "faq_natural_1_a" },
@@ -27,6 +30,7 @@ export const faqData = [
     { questionKey: "faq_dongsheng_1_q", answerKey: "faq_dongsheng_1_a" },
     { questionKey: "faq_dongsheng_2_q", answerKey: "faq_dongsheng_2_a" },
     { questionKey: "faq_dongsheng_3_q", answerKey: "faq_dongsheng_3_a" },
+    { questionKey: "faq_dongsheng_4_q", answerKey: "faq_dongsheng_4_a" },
   ] },
   { categoryKey: "faq_category_comparison", items: [
     { questionKey: "faq_comparison_1_q", answerKey: "faq_comparison_1_a" },
@@ -41,3 +45,7 @@ export const faqData = [
     { questionKey: "faq_export_2_q", answerKey: "faq_export_2_a" },
   ] },
 ];
+
+export function getFaqTranslation(lang: Lang, key: string) {
+  return getTranslation(lang, key, { count: String(catalogProductCount) });
+}

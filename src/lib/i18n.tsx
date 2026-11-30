@@ -426,8 +426,10 @@ const translations: Record<string, { zh: string; en: string }> = {
   "footer_catalog": { zh: "矿山直供", en: "MINE DIRECT" },
 };
 
-export function LangProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Lang>("en");
+export function LangProvider({ children, initialLang }: { children?: ReactNode; initialLang?: Lang }) {
+  const [lang, setLang] = useState<Lang>(() => initialLang ?? (
+    typeof window !== "undefined" && /^\/zh(?:\/|$)/.test(window.location.pathname) ? "zh" : "en"
+  ));
   const t = (key: string, vars?: Record<string, string>) => getTranslation(lang, key, vars);
   return (
     <LangContext.Provider value={{ lang, setLang, t }}>

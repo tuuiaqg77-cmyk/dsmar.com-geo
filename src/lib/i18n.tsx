@@ -88,7 +88,7 @@ const translations: Record<string, { zh: string; en: string }> = {
 
   "about_hero_alt": { zh: "关于东升", en: "About Dongsheng" },
   "about_title": { zh: "关于东升", en: "ABOUT DONGSHENG" },
-  "about_hero_desc": { zh: "始于1992年 | 专注天然大理石 | 全球荒料采购 | 源头大板供应", en: "Established in 1992 | Natural marble specialist | Global block sourcing | Direct slab supply" },
+  "about_hero_desc": { zh: "石材业务始于1992年 | 公司成立于2000年 | 专注天然大理石 | 全球荒料采购 | 源头大板供应", en: "Stone business since 1992 | Company established in 2000 | Natural marble specialist | Global block sourcing | Direct slab supply" },
   "about_story_title": { zh: "三十余年 · 只做一件事", en: "OVER 30 YEARS · ONE FOCUS" },
   "about_story_p1": { zh: "东升石材事业始于1992年，福建省东升石业股份有限公司成立于2000年，位于福建省南安市水头镇。公司业务聚焦天然大理石。", en: "Dongsheng’s stone business began in 1992. Fujian Dongsheng Stone Industry Co., Ltd. was established in 2000 and is located in Shuitou, Nan'an, Fujian. The company focuses on natural marble." },
   "about_story_p2": { zh: "公司介绍的业务包括国内外大理石荒料采购与批发，以及大板生产加工。具体产品、库存和项目供货情况，请以当前目录及业务确认为准。", en: "The company describes its business as domestic and international marble block sourcing and wholesale, together with slab production and processing. Refer to the current catalog and confirm availability for specific products and projects." },

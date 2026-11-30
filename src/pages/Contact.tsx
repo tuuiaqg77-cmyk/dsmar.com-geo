@@ -201,7 +201,7 @@ export default function Contact() {
     setErrorMessage("");
     trackConversion("form_submit", { source: "contact_page", product_count: products.length });
     try {
-      const response = await fetch("/api/inquiry", {
+      const response = await fetch("/api/inquiry/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...values, products, attachment, attribution: getAttribution() }),

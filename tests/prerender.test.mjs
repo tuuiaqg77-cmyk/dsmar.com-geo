@@ -171,6 +171,19 @@ test("homepage does not promise ready stock without current inventory data", asy
   }
 });
 
+test("English and Chinese homepages prerender every stone series link", async () => {
+  const series = ["white-series", "beige-series", "grey-series", "dark-series", "color-series", "pattern-series"];
+
+  for (const pathname of ["/", "/zh/"]) {
+    const html = await readFile(htmlPathForPath(pathname), "utf8");
+    const routePrefix = pathname === "/zh/" ? "/zh" : "";
+    for (const seriesKey of series) {
+      assert.ok(html.includes(`href="${routePrefix}/catalog/${seriesKey}"`), `${pathname} must prerender the ${seriesKey} link`);
+    }
+    assert.doesNotMatch(html, /animate-pulse/, `${pathname} must not prerender empty catalog skeletons`);
+  }
+});
+
 test("product and article pages include the matching structured data type", async () => {
   const productRoutes = manifest.routes.filter((route) => /^\/catalog\/[^/]+\/[^/]+$/.test(route.path));
   const articleRoutes = manifest.routes.filter((route) => /^\/blog\/[^/]+$/.test(route.path));

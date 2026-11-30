@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { optimizedImage, responsiveImage } from "@/lib/images";
 import { useLang } from "@/lib/i18n";
 import { projectCases } from "@/data/projectCases";
-import LazyCatalogSection from "./CatalogSection";
+import CatalogSection from "./CatalogSection";
 
 const slides = [
   { img: "/hero-slides/desktop-hero-1.jpg", mobileImg: "/optimized/hero-slides/mobile-hero-1.webp", altZh: "立信石材城航拍外观，入口标有东升石材标识", altEn: "Aerial view of Lixin Stone City with Dongsheng Stone signage.", titEn: "DONGSHENG MARBLE", titleKey: "home_slide_heritage_title", descriptionKey: "home_slide_heritage_desc", href: "/about" },
@@ -156,7 +156,7 @@ export default function Home() {
         </div>
       </section>
 
-      <LazyCatalogSection />
+      <CatalogSection />
 
       {/* Brand Film */}
       <section className="bg-[#111111] py-20 px-6">

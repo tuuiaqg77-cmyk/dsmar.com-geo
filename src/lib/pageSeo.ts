@@ -96,10 +96,14 @@ function makeStructuredData(pathname: string, lang: Lang, image: string, pageCop
       legalName: "福建省东升石业股份有限公司",
       alternateName: ["东升大理石", "DONGSHENG STONE", "Fujian Dongsheng Stone Industry Co., Ltd."],
       sameAs: ["https://www.dongshengstone.com/"],
+      foundingDate: "2000",
       logo: absoluteUrl("/logo-en.png"),
       description: lang === "zh"
         ? "主营进口大理石、花岗岩荒料销售与批发，大理石、花岗岩大板生产加工及进出口贸易。"
         : "Sales and wholesale of imported marble and granite blocks; production and processing of marble and granite slabs; and import-export trade.",
+      knowsAbout: lang === "zh"
+        ? ["进口大理石和花岗岩荒料销售与批发", "大理石和花岗岩大板生产加工", "石材进出口贸易"]
+        : ["Imported marble and granite block sales and wholesale", "Marble and granite slab production and processing", "Natural stone import-export trade"],
       url: pageUrl("/", lang),
       telephone: "+86 139 5994 8672",
       email: "dongshengmarble@gmail.com",
@@ -381,16 +385,22 @@ export function resolvePageSeo(inputPath: string, lang: Lang = "en"): PageSeo {
 
   if (pathname === "/") {
     title = lang === "zh" ? "东升大理石 | 天然石材供应商" : "Dongsheng Marble | Natural Stone Supplier";
-    description = lang === "zh" ? "浏览东升大理石产品分类、天然石材图集与企业信息，查看产品图片并提交项目询盘。" : "Browse Dongsheng Marble product categories, natural stone galleries, company information, and project inquiry options.";
+    description = lang === "zh"
+      ? "东升石材事业始于1992年，公司成立于2000年，业务包括进口大理石、花岗岩荒料销售与批发，大板生产加工及进出口贸易。浏览产品目录或提交项目需求。"
+      : "Dongsheng's stone business began in 1992; the company was established in 2000 in Shuitou, Fujian. It handles imported marble and granite blocks and slab processing.";
   } else if (pathname === "/about") {
     title = lang === "zh" ? "关于东升大理石 | 企业介绍" : "About Dongsheng Marble | Company Profile";
-    description = lang === "zh" ? "查看东升大理石官网发布的企业介绍、业务信息与发展历程。" : "Read the company profile, business information, and history published by Dongsheng Marble.";
+    description = lang === "zh"
+      ? "福建省东升石业股份有限公司成立于2000年，石材事业始于1992年，位于福建省南安市水头镇。官网介绍业务包括进口大理石、花岗岩荒料销售与批发、大板加工及进出口贸易。"
+      : "Fujian Dongsheng Stone Industry Co., Ltd. (est. 2000) is based in Shuitou, Nan'an. Its stone business began in 1992 and covers imported marble/granite blocks and slab processing.";
   } else if (pathname === "/contact") {
     title = lang === "zh" ? "联系东升大理石 | 产品与项目询盘" : "Contact Dongsheng Marble | Product and Project Inquiries";
     description = lang === "zh" ? "通过东升大理石官网提交产品、材料或项目相关询盘。" : "Send Dongsheng Marble an inquiry about products, materials, or a project.";
   } else if (pathname === "/faq") {
     title = lang === "zh" ? "常见问题 | 东升大理石" : "Frequently Asked Questions | Dongsheng Marble";
-    description = lang === "zh" ? "查看东升大理石官网列出的天然石材、产品与服务相关问题和解答。" : "Read answers to natural stone, product, and service questions published by Dongsheng Marble.";
+    description = lang === "zh"
+      ? "解答天然大理石与人造石区别、石材价格、适用场景、选购及养护等常见问题。具体产品库存、规格与报价请向东升确认。"
+      : "Answers about natural marble vs. engineered stone, pricing, uses, buying, and care. Ask Dongsheng to confirm stock, specifications, and quotes.";
   } else if (pathname === "/blog") {
     title = lang === "zh" ? "石材资讯与文章 | 东升大理石" : "Stone Articles and News | Dongsheng Marble";
     description = lang === "zh" ? "浏览东升大理石发布的石材知识、行业资讯与公司文章。" : "Browse stone knowledge, industry updates, and company articles published by Dongsheng Marble.";

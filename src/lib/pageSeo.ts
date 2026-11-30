@@ -318,13 +318,16 @@ function makeStructuredData(pathname: string, lang: Lang, image: string, pageCop
     const category = categories.find((item) => item.key === productMatch[1]);
     const product = category?.products.find((item) => item.id === productMatch[2]);
     if (category && product) {
+      const productImages = [...new Set([product.cover, ...(product.images ?? [])])]
+        .slice(0, 4)
+        .map(absoluteUrl);
       schemas.push({
         "@context": "https://schema.org",
         "@type": "Product",
         name: getTranslation(lang, `catalog_product_${product.id}_name`),
         description: getTranslation(lang, `catalog_product_${product.id}_tagline`),
         category: getTranslation(lang, `catalog_category_${category.key}_name`),
-        image: absoluteUrl(product.cover),
+        image: productImages,
         url: canonical,
         brand: { "@type": "Brand", name: brand },
       });

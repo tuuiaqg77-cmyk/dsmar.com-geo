@@ -94,6 +94,11 @@ function makeStructuredData(pathname: string, lang: Lang, image: string, pageCop
       "@id": `${siteUrl}/#organization`,
       name: brand,
       legalName: "福建省东升石业股份有限公司",
+      identifier: {
+        "@type": "PropertyValue",
+        propertyID: "China Unified Social Credit Code",
+        value: "913500007173914836",
+      },
       alternateName: ["东升大理石", "DONGSHENG STONE", "Fujian Dongsheng Stone Industry Co., Ltd."],
       sameAs: ["https://www.dongshengstone.com/"],
       foundingDate: "2000",

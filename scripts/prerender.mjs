@@ -5,6 +5,7 @@ import { createServer } from "vite";
 const root = process.cwd();
 const dist = path.join(root, "dist");
 const siteUrl = "https://dsmar.com";
+const companyIdentifierSource = "https://sthjj.quanzhou.gov.cn/xxgk/wryxxgk/jczf/202411/t20241119_3106334.htm";
 const escapeHtml = (value) => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const escapeJsonForHtml = (value) => JSON.stringify(value).replaceAll("<", "\\u003c");
 
@@ -198,6 +199,7 @@ try {
     "## Company identity",
     "- Website brand: DONGSHENG MARBLE (东升大理石); the site also uses DONGSHENG STONE.",
     "- Legal entity listed in the site's Organization data: Fujian Dongsheng Stone Industry Co., Ltd. (福建省东升石业股份有限公司).",
+    `- China Unified Social Credit Code: 913500007173914836 ([Quanzhou Ecology and Environment Bureau listing](${companyIdentifierSource})).`,
     "- The stone business began in 1992; the company was established in 2000.",
     "- Located in Shuitou Town, Nan'an, Fujian, China.",
     "- Business: sales and wholesale of imported marble and granite blocks; marble and granite slab production and processing; import-export trade.",
@@ -207,6 +209,7 @@ try {
     "## 企业信息（中文）",
     "- 官网品牌：DONGSHENG MARBLE（东升大理石），官网也使用 DONGSHENG STONE 名称。",
     "- 官网 Organization 数据列出的企业名称：福建省东升石业股份有限公司（Fujian Dongsheng Stone Industry Co., Ltd.）。",
+    `- 统一社会信用代码：913500007173914836（[泉州市生态环境局公开名单](${companyIdentifierSource})）。`,
     "- 东升石材业务始于1992年；公司成立于2000年。",
     "- 企业位于福建省南安市水头镇。",
     "- 业务包括进口大理石、花岗岩荒料销售与批发，大理石、花岗岩大板生产加工及进出口贸易。",

@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { responsiveImage } from "@/lib/images";
 import { useLang } from "@/lib/i18n";
-import { faqData } from "@/data/faq";
+import { faqData, getFaqTranslation } from "@/data/faq";
 import {
   Accordion,
   AccordionItem,
@@ -10,7 +10,7 @@ import {
 } from "../components/ui/accordion";
 
 export default function FAQ() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
 
   return (
     <div>
@@ -47,10 +47,10 @@ export default function FAQ() {
                     className="border border-black/5 bg-white hover:border-black/10 transition-colors px-6"
                   >
                     <AccordionTrigger className="text-[#111111] text-[14px] font-semibold tracking-[0.03em] py-4 hover:no-underline text-left">
-                      {t(item.questionKey)}
+                      {getFaqTranslation(lang, item.questionKey)}
                     </AccordionTrigger>
                     <AccordionContent className="text-[#111111]/60 text-[14px] leading-[1.8] pb-5">
-                      {t(item.answerKey)}
+                      {getFaqTranslation(lang, item.answerKey)}
                     </AccordionContent>
                   </AccordionItem>
                 ))}

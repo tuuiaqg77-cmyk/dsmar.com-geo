@@ -1,6 +1,6 @@
 import categories from "@/data/catalog";
 import { blogPosts } from "@/content/blog-cn";
-import { faqData } from "@/data/faq";
+import { faqData, getFaqTranslation } from "@/data/faq";
 import { getProjectCase, projectCases } from "@/data/projectCases";
 import type { ProjectCase } from "@/data/projectCases";
 import { getTranslation } from "@/lib/i18n";
@@ -59,7 +59,7 @@ function breadcrumbLabel(segment: string, lang: Lang, precedingSegments: string[
     about: { zh: "关于东升", en: "About Dongsheng" },
     contact: { zh: "联系我们", en: "Contact" },
     faq: { zh: "常见问题", en: "FAQ" },
-    catalog: { zh: "大理石目录", en: "Marble Catalog" },
+    catalog: { zh: "石材目录", en: "Stone Catalog" },
     blog: { zh: "资讯", en: "Articles" },
     cases: { zh: "石材图集", en: "Stone Gallery" },
   };
@@ -277,8 +277,8 @@ function makeStructuredData(pathname: string, lang: Lang, image: string) {
       inLanguage: lang === "zh" ? "zh-CN" : "en",
       mainEntity: faqData.flatMap((group) => group.items.map((item) => ({
         "@type": "Question",
-        name: getTranslation(lang, item.questionKey),
-        acceptedAnswer: { "@type": "Answer", text: getTranslation(lang, item.answerKey) },
+        name: getFaqTranslation(lang, item.questionKey),
+        acceptedAnswer: { "@type": "Answer", text: getFaqTranslation(lang, item.answerKey) },
       }))),
     });
   }
@@ -308,7 +308,7 @@ export function resolvePageSeo(inputPath: string, lang: Lang = "en"): PageSeo {
   let image = "/optimized/brand-gallery/2025_12_05_14_26_IMG_0505.webp";
 
   if (pathname === "/") {
-    title = lang === "zh" ? "天然大理石与石材产品目录 | 东升大理石" : "Natural Marble Catalog and Stone Products | Dongsheng Marble";
+    title = lang === "zh" ? "天然石材产品目录 | 东升大理石" : "Natural Stone Product Catalog | Dongsheng Marble";
     description = lang === "zh" ? "浏览东升大理石产品分类、天然石材图集与企业信息，查看产品图片并提交项目询盘。" : "Browse Dongsheng Marble product categories, natural stone galleries, company information, and project inquiry options.";
   } else if (pathname === "/about") {
     title = lang === "zh" ? "关于东升大理石 | 企业介绍" : "About Dongsheng Marble | Company Profile";
@@ -323,7 +323,7 @@ export function resolvePageSeo(inputPath: string, lang: Lang = "en"): PageSeo {
     title = lang === "zh" ? "石材资讯与文章 | 东升大理石" : "Stone Articles and News | Dongsheng Marble";
     description = lang === "zh" ? "浏览东升大理石发布的石材知识、行业资讯与公司文章。" : "Browse stone knowledge, industry updates, and company articles published by Dongsheng Marble.";
   } else if (pathname === "/catalog") {
-    title = lang === "zh" ? "天然大理石产品目录 | 东升大理石" : "Natural Marble Product Catalog | Dongsheng Marble";
+    title = lang === "zh" ? "天然石材产品目录 | 东升大理石" : "Natural Stone Product Catalog | Dongsheng Marble";
     description = lang === "zh" ? "按色系浏览东升大理石目录中的产品分类与产品图片。" : "Browse Dongsheng Marble product categories and images by color collection.";
   } else if (pathname === "/cases") {
     title = lang === "zh" ? "石材图集 | 东升大理石" : "Stone Galleries | Dongsheng Marble";
@@ -336,12 +336,12 @@ export function resolvePageSeo(inputPath: string, lang: Lang = "en"): PageSeo {
       const name = getTranslation(lang, `catalog_product_${product.id}_name`);
       const tagline = getTranslation(lang, `catalog_product_${product.id}_tagline`);
       const categoryName = getTranslation(lang, `catalog_category_${category.key}_name`);
-      title = `${name} ${lang === "zh" ? "天然大理石" : "Marble"} | ${brand}`;
+      title = `${name} ${lang === "zh" ? "天然石材" : "Natural Stone"} | ${brand}`;
       description = `${name} — ${tagline} ${lang === "zh" ? `东升大理石 ${categoryName}产品。` : `A ${categoryName.toLowerCase()} catalog product from Dongsheng Marble.`}`;
       image = product.cover;
     } else if (category) {
       const name = getTranslation(lang, `catalog_category_${category.key}_name`);
-      title = `${name} ${lang === "zh" ? "大理石产品" : "Marble Collection"} | ${brand}`;
+      title = `${name} ${lang === "zh" ? "石材系列" : "Stone Collection"} | ${brand}`;
       description = `${getTranslation(lang, `catalog_category_${category.key}_desc`)} ${lang === "zh" ? "浏览东升大理石产品图片与详情。" : "Browse product images and details from Dongsheng Marble."}`;
       image = category.heroImg;
     } else {

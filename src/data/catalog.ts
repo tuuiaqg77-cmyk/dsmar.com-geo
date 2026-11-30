@@ -24,7 +24,7 @@ const img = (dir: string, pages: number, extension = "jpg") =>
 const categories: CatalogCategory[] = [
   {
     key: "white-series", name: "白色系", subtitle: "WHITE SERIES",
-    description: "纯白、米白、雪花白等浅色系大理石，提亮空间、百搭各种风格。",
+    description: "纯白、米白、雪花白等浅色系天然石材，提亮空间、百搭各种风格。",
     heroImg: "/brand-gallery/cover-white.jpg",
     products: [
       { id: "ds-baina", name: "贝纳白", cover: "/catalog-products/baina/page-00.jpg", tagline: "经典白色大理石，纹理细腻", images: img("baina", 15) },
@@ -45,7 +45,7 @@ const categories: CatalogCategory[] = [
   },
   {
     key: "beige-series", name: "米黄系", subtitle: "BEIGE SERIES",
-    description: "米黄、暖色系大理石，温馨典雅，经典不过时。",
+    description: "米黄与暖色系天然石材，温馨典雅，经典不过时。",
     heroImg: "/brand-gallery/cover-beige.jpg",
     products: [
       { id: "ds-bailixiang", name: "百里香", cover: "/catalog-products/bailixiang/page-00.jpg", tagline: "米黄底细腻纹理", images: img("bailixiang", 16) },
@@ -58,7 +58,7 @@ const categories: CatalogCategory[] = [
   },
   {
     key: "grey-series", name: "灰色系", subtitle: "GREY SERIES",
-    description: "高级灰、烟灰、深灰等灰色系大理石，现代简约风格的首选。",
+    description: "高级灰、烟灰、深灰等灰色系天然石材，适合现代简约空间。",
     heroImg: "/brand-gallery/cover-grey.jpg",
     products: [
       { id: "ds-xingjihui", name: "星际灰", cover: "/catalog-products/xingjihui/page-00.jpg", tagline: "现代灰色大理石", images: img("xingjihui", 20) },
@@ -69,7 +69,7 @@ const categories: CatalogCategory[] = [
   },
   {
     key: "dark-series", name: "深色系", subtitle: "DARK SERIES",
-    description: "深色、黑色调大理石，沉稳大气，适合高端空间重点区域。",
+    description: "深色与黑色调天然石材，沉稳大气，适合作为空间视觉焦点。",
     heroImg: "/brand-gallery/cover-dark.jpg",
     products: [
       { id: "ds-milanliujinhei", name: "米兰鎏金黑", cover: "/catalog-products/milanliujinhei/page-00.jpg", tagline: "黑色底鎏金纹理", images: img("milanliujinhei", 20) },
@@ -82,7 +82,7 @@ const categories: CatalogCategory[] = [
   },
   {
     key: "color-series", name: "彩色系", subtitle: "COLOR SERIES",
-    description: "蓝色、绿色、红色、粉色等彩色大理石，为空间注入个性与活力。",
+    description: "蓝色、绿色、红色、粉色等彩色天然石材，为空间注入个性与活力。",
     heroImg: "/brand-gallery/cover-color.jpg",
     products: [
       { id: "ds-louhongshan", name: "楼兰红砂", cover: "/catalog-products/louhongshan/page-00.jpg", tagline: "红色调砂岩质感", images: img("louhongshan", 19) },
@@ -95,7 +95,7 @@ const categories: CatalogCategory[] = [
   },
   {
     key: "pattern-series", name: "图案系列", subtitle: "PATTERN SERIES",
-    description: "具有独特天然纹理和图案的大理石，适合背景墙、玄关等视觉焦点区域。",
+    description: "具有独特天然纹理和图案的石材，适合背景墙、玄关等视觉焦点区域。",
     heroImg: "/brand-gallery/cover-pattern.jpg",
     products: [
       { id: "ds-monaihuayuan", name: "莫奈花园", cover: "/catalog-products/monaihuayuan/page-00.jpg", tagline: "艺术感图案大理石", images: img("monaihuayuan", 22) },
@@ -105,5 +105,7 @@ const categories: CatalogCategory[] = [
     ],
   },
 ];
+
+export const catalogProductCount = categories.reduce((total, category) => total + category.products.length, 0);
 
 export default categories;

@@ -60,8 +60,7 @@ const vite = await createServer({
 try {
   const { render, resolvePageSeo, localizedPath } = await vite.ssrLoadModule("/src/entry-server.tsx");
   const { prerenderRoutes } = await vite.ssrLoadModule("/src/lib/prerenderRoutes.ts");
-  const { faqData } = await vite.ssrLoadModule("/src/data/faq.ts");
-  const { getTranslation } = await vite.ssrLoadModule("/src/lib/i18n.tsx");
+  const { faqData, getFaqTranslation } = await vite.ssrLoadModule("/src/data/faq.ts");
   const template = await readFile(path.join(dist, "index.html"), "utf8");
   const sitemapRoutes = [];
 
@@ -114,10 +113,10 @@ try {
       inLanguage: lang === "zh" ? "zh-CN" : "en",
       mainEntity: faqData.flatMap(({ items }) => items.map(({ questionKey, answerKey }) => ({
         "@type": "Question",
-        name: getTranslation(lang, questionKey),
+        name: getFaqTranslation(lang, questionKey),
         acceptedAnswer: {
           "@type": "Answer",
-          text: getTranslation(lang, answerKey),
+          text: getFaqTranslation(lang, answerKey),
         },
       }))),
     };
@@ -134,7 +133,7 @@ try {
     "## Official pages",
     `- [Home](${siteUrl}/): Official company website.`,
     `- [About](${siteUrl}/about/): Company profile and capabilities.`,
-    `- [Catalog](${siteUrl}/catalog/): Marble product catalog.`,
+    `- [Catalog](${siteUrl}/catalog/): Natural stone product categories and images.`,
     `- [Stone Galleries](${siteUrl}/cases/): Browse image galleries organized by stone variety.`,
     `- [FAQ](${siteUrl}/faq/): Customer questions and answers.`,
     `- [Articles](${siteUrl}/blog/): Marble-related articles.`,
@@ -143,7 +142,7 @@ try {
     "## 中文页面",
     `- [首页](${siteUrl}/zh/): 东升大理石中文官网。`,
     `- [关于东升](${siteUrl}/zh/about/): 企业介绍与业务信息。`,
-    `- [产品目录](${siteUrl}/zh/catalog/): 天然大理石产品分类与图片。`,
+    `- [产品目录](${siteUrl}/zh/catalog/): 天然石材产品分类与图片。`,
     `- [石材图集](${siteUrl}/zh/cases/): 按石材品种浏览官网展示的图片图集。`,
     `- [常见问题](${siteUrl}/zh/faq/): 天然石材、产品与服务问题解答。`,
     `- [资讯文章](${siteUrl}/zh/blog/): 东升大理石发布的石材资讯。`,

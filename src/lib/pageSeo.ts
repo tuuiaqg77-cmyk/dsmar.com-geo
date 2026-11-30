@@ -18,7 +18,16 @@ export type PageSeo = {
 };
 
 export const absoluteUrl = (path: string) => new URL(path, siteUrl).toString();
-const pageUrl = (path: string) => absoluteUrl(path.endsWith("/") ? path : `${path}/`);
+export function localizedPath(path: string, lang: Lang) {
+  const pathname = `/${path.replace(/^\/+|\/+$/g, "")}`.replace(/^\/$/, "/");
+  const englishPath = pathname.replace(/^\/zh(?=\/|$)/, "") || "/";
+  return lang === "zh" ? `/zh${englishPath === "/" ? "/" : englishPath}` : englishPath;
+}
+
+const pageUrl = (path: string, lang: Lang = "en") => {
+  const localized = localizedPath(path, lang);
+  return absoluteUrl(localized.endsWith("/") ? localized : `${localized}/`);
+};
 export const localizedBrand = (lang: Lang) => lang === "zh" ? "东升大理石 DONGSHENG MARBLE" : brand;
 
 function breadcrumbLabel(segment: string, lang: Lang, precedingSegments: string[] = []) {
@@ -53,7 +62,7 @@ function breadcrumbLabel(segment: string, lang: Lang, precedingSegments: string[
 }
 
 function makeStructuredData(pathname: string, lang: Lang, image: string) {
-  const canonical = pageUrl(pathname);
+  const canonical = pageUrl(pathname, lang);
   const schemas: Record<string, unknown>[] = [
     {
       "@context": "https://schema.org",
@@ -64,7 +73,7 @@ function makeStructuredData(pathname: string, lang: Lang, image: string) {
       description: lang === "zh"
         ? "主营大理石荒料采购、批发及大板生产加工。"
         : "Marble block sourcing and wholesale, plus marble slab production and processing.",
-      url: `${siteUrl}/`,
+      url: pageUrl("/", lang),
       telephone: "+86 139 5994 8672",
       email: "dongshengmarble@gmail.com",
       address: {
@@ -87,7 +96,7 @@ function makeStructuredData(pathname: string, lang: Lang, image: string) {
       "@type": "WebSite",
       "@id": `${siteUrl}/#website`,
       name: brand,
-      url: `${siteUrl}/`,
+      url: pageUrl("/", lang),
       inLanguage: lang === "zh" ? "zh-CN" : "en",
       publisher: { "@id": `${siteUrl}/#organization` },
     },
@@ -98,12 +107,12 @@ function makeStructuredData(pathname: string, lang: Lang, image: string) {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: lang === "zh" ? "首页" : "Home", item: `${siteUrl}/` },
+      { "@type": "ListItem", position: 1, name: lang === "zh" ? "首页" : "Home", item: pageUrl("/", lang) },
       ...segments.map((segment, index) => ({
         "@type": "ListItem",
         position: index + 2,
         name: breadcrumbLabel(segment, lang, segments.slice(0, index)),
-        item: pageUrl(`/${segments.slice(0, index + 1).join("/")}`),
+        item: pageUrl(`/${segments.slice(0, index + 1).join("/")}`, lang),
       })),
     ],
   });
@@ -129,7 +138,7 @@ function makeStructuredData(pathname: string, lang: Lang, image: string) {
               "@type": "Product",
               name: getTranslation(lang, `catalog_product_${product.id}_name`),
               image: absoluteUrl(product.cover),
-              url: pageUrl(`/catalog/${category.key}/${product.id}`),
+              url: pageUrl(`/catalog/${category.key}/${product.id}`, lang),
             },
           })),
         },
@@ -154,7 +163,7 @@ function makeStructuredData(pathname: string, lang: Lang, image: string) {
             "@type": "ImageObject",
             name: lang === "zh" ? projectCase.name : projectCase.en,
             contentUrl: absoluteUrl(projectCase.cover),
-            url: pageUrl(`/cases/${projectCase.slug}`),
+            url: pageUrl(`/cases/${projectCase.slug}`, lang),
           },
         })),
       },
@@ -201,6 +210,8 @@ function makeStructuredData(pathname: string, lang: Lang, image: string) {
     schemas.push({
       "@context": "https://schema.org",
       "@type": "FAQPage",
+      url: canonical,
+      inLanguage: lang === "zh" ? "zh-CN" : "en",
       mainEntity: faqData.flatMap((group) => group.items.map((item) => ({
         "@type": "Question",
         name: getTranslation(lang, item.questionKey),
@@ -214,8 +225,8 @@ function makeStructuredData(pathname: string, lang: Lang, image: string) {
 }
 
 export function resolvePageSeo(inputPath: string, lang: Lang = "en"): PageSeo {
-  const pathname = inputPath.split("?")[0].replace(/\/$/, "") || "/";
-  const canonical = pageUrl(pathname);
+  const pathname = (inputPath.split("?")[0].replace(/^\/zh(?=\/|$)/, "").replace(/\/$/, "") || "/");
+  const canonical = pageUrl(pathname, lang);
   const categoryMatch = pathname.match(/^\/catalog\/([^/]+)$/);
   const productMatch = pathname.match(/^\/catalog\/([^/]+)\/([^/]+)$/);
   const isCatalogPage = pathname === "/catalog"

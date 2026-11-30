@@ -122,6 +122,9 @@ test("sitemap contains exactly the indexable prerendered routes and no unverifie
 test("GEO resources expose official pages and bilingual FAQ data", () => {
   assert.match(llms, /^# DONGSHENG MARBLE/m);
   assert.match(llms, /Marble block sourcing and wholesale, plus marble slab production and processing\./);
+  assert.match(llms, /\[Stone Galleries\]\(https:\/\/dsmar\.com\/cases\/\):/);
+  assert.match(llms, /\[石材图集\]\(https:\/\/dsmar\.com\/zh\/cases\/\):/);
+  assert.doesNotMatch(llms, /Project cases|工程案例/);
   for (const pathname of ["/about/", "/catalog/", "/cases/", "/faq/", "/blog/", "/contact/", "/ai/faq.json", "/sitemap.xml", "/zh/", "/zh/about/", "/zh/catalog/", "/zh/cases/", "/zh/faq/", "/zh/blog/", "/zh/contact/"]) {
     assert.ok(llms.includes(`https://dsmar.com${pathname}`), `llms.txt must link to ${pathname}`);
   }
@@ -242,8 +245,8 @@ test("organization structured data uses the published company identity and conta
 
   assert.ok(organizationScript, "homepage must include Organization JSON-LD");
   assert.equal(organizationScript.name, "DONGSHENG MARBLE");
-  assert.equal(organizationScript.alternateName, "东升大理石");
-  assert.equal("legalName" in organizationScript, false, "unconfirmed legal entity spelling must not be asserted");
+  assert.ok(organizationScript.alternateName.includes("东升大理石"));
+  assert.equal(organizationScript.legalName, "福建省东升石业股份有限公司", "legal name must match the official company profile");
   assert.equal("foundingDate" in organizationScript, false, "the site shows both 1992 and 2000 milestones; do not infer a founding date");
   assert.equal(organizationScript.telephone, "+86 139 5994 8672");
   assert.equal(organizationScript.email, "dongshengmarble@gmail.com");
@@ -254,7 +257,7 @@ test("organization structured data uses the published company identity and conta
 test("breadcrumbs use visible category, product, and article names instead of URL slugs", async () => {
   const cases = [
     ["/catalog/white-series/ds-baina", ["Marble Catalog", "WHITE SERIES", "Bena White"]],
-    ["/blog/natural-marble-care-guide", ["Articles", "Daily Natural Marble Care Guide"]],
+    ["/blog/natural-marble-care-guide", ["Articles", "How to Care for Natural Marble: Cleaning, Spills and Sealing"]],
     ["/cases/ziqi-donglai", ["Stone Gallery", "Ziqi Donglai"]],
   ];
 
@@ -271,13 +274,13 @@ test("breadcrumbs use visible category, product, and article names instead of UR
   }
 });
 
-test("project case index is discoverable and uses only real case data", async () => {
+test("stone gallery index is discoverable and uses only real gallery data", async () => {
   const route = routeByPath.get("/cases");
   assert.ok(route, "case index must be prerendered");
   assert.equal(route.indexable, true, "case index must be included in sitemap");
 
   const html = await readFile(htmlPath(route), "utf8");
-  assert.match(html, /<title>Stone Project Case Gallery \| Dongsheng Marble<\/title>/);
+  assert.match(html, /<title>Stone Galleries \| Dongsheng Marble<\/title>/);
   assert.match(html, /"@type":"CollectionPage"/);
   assert.match(html, /"@type":"ItemList"/);
   const caseRoutes = manifest.routes.filter((item) => /^\/cases\/[^/]+$/.test(item.path));

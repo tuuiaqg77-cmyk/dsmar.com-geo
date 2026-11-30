@@ -7,7 +7,7 @@ import LazyCatalogSection from "./CatalogSection";
 
 const slides = [
   { img: "/hero-slides/desktop-hero-1.jpg", mobileImg: "/optimized/hero-slides/mobile-hero-1.webp", titEn: "DONGSHENG MARBLE", titleKey: "home_slide_heritage_title", descriptionKey: "home_slide_heritage_desc", href: "/about" },
-  { img: "/optimized/project-cases/ziqi-donglai.webp", mobileImg: "/optimized/project-cases/ziqi-donglai.webp", titEn: "PROJECT CASES", titleKey: "home_project_cases_title", descriptionKey: "home_project_cases_desc", href: "/cases" },
+  { img: "/optimized/project-cases/ziqi-donglai.webp", mobileImg: "/optimized/project-cases/ziqi-donglai.webp", titEn: "STONE GALLERIES", titleKey: "home_project_cases_title", descriptionKey: "home_project_cases_desc", href: "/cases" },
   { img: "/hero-slides/hero-desktop-2.jpg", mobileImg: "/optimized/hero-slides/mobile-hero-3.webp", titEn: "GLOBAL SOURCING", titleKey: "home_slide_sourcing_title", descriptionKey: "home_slide_sourcing_desc", href: "/catalog" },
   { img: "/hero-slides/hero-desktop-3.jpg", mobileImg: "/optimized/hero-slides/mobile-hero-4.webp", titEn: "COMPLETE CHAIN", titleKey: "home_slide_chain_title", descriptionKey: "home_slide_chain_desc", href: "/catalog" },
   { img: "/hero-slides/hero-desktop-4.jpg", mobileImg: "/optimized/hero-slides/mobile-hero-5.webp", titEn: "QUANZHOU TOP 100 · 2025 & 2024", titleKey: "home_slide_taxpayer_title", descriptionKey: "home_slide_taxpayer_desc", href: "/about" },
@@ -130,10 +130,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Project Cases */}
+      {/* Stone Galleries */}
       <section className="max-w-[1400px] mx-auto px-6 pt-20 pb-10">
         <div className="text-center mb-12">
-          <span className="text-[#111111] text-[11px] font-bold tracking-[0.18em] uppercase block mb-4">PROJECT CASES</span>
+          <span className="text-[#111111] text-[11px] font-bold tracking-[0.18em] uppercase block mb-4">STONE GALLERIES</span>
           <h2 className="text-[#111111] text-[clamp(1.4rem,2.5vw,1.8rem)] font-black tracking-[0.03em] mb-3">{t("home_project_cases_title")}</h2>
           <p className="text-[#111111]/45 text-[14px] max-w-[520px] mx-auto leading-relaxed">{t("home_project_cases_desc")}</p>
         </div>

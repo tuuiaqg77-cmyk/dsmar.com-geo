@@ -11,14 +11,14 @@ export default function ProjectCases() {
       <header className="bg-[#111] px-6 py-16 text-center text-white md:py-24">
         <p className="text-[11px] font-bold tracking-[0.2em] text-white/60">DONGSHENG MARBLE</p>
         <h1 className="mt-4 text-[clamp(2rem,5vw,3.5rem)] font-black">
-          {isChinese ? "工程案例" : "Project Cases"}
+          {isChinese ? "石材图集" : "Stone Galleries"}
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-white/70">
-          {isChinese ? "浏览东升大理石官网展示的石材案例图集。" : "Browse stone case galleries published on the Dongsheng Marble website."}
+          {isChinese ? "按石材品种浏览东升大理石官网展示的图片，了解天然大理石的纹理与色彩。" : "Browse Dongsheng Marble image galleries by stone variety."}
         </p>
       </header>
 
-      <section className="mx-auto max-w-[1400px] px-6 py-12 md:py-16" aria-label={isChinese ? "工程案例列表" : "Project case list"}>
+      <section className="mx-auto max-w-[1400px] px-6 py-12 md:py-16" aria-label={isChinese ? "石材图集列表" : "Stone gallery list"}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {projectCases.map((projectCase, index) => {
             const title = isChinese ? projectCase.name : projectCase.en;

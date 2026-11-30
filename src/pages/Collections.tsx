@@ -190,7 +190,7 @@ const projectCaseProducts: Product[] = projectCases.map((projectCase) => ({
   name: projectCase.name,
   en: projectCase.en,
   img: projectCase.cover,
-  color: "工程案例",
+  color: "石材图集",
   href: `/cases/${projectCase.slug}`,
 }));
 
@@ -224,10 +224,10 @@ export default function Collections({ filter }: CollectionsProps) {
   }, [active, baseProducts, isMosaic]);
 
   const pageTitle = isProjectCases
-    ? (lang === "zh" ? "工程案例" : "PROJECT CASES")
+    ? (lang === "zh" ? "石材图集" : "STONE GALLERIES")
     : isMosaic ? t("collections_mosaic") : t("collections_natural_marble");
   const pageSub = isProjectCases
-    ? (lang === "zh" ? "精选天然石材应用项目，点击查看完整案例图集。" : "Selected natural stone applications. Open a case to view the complete gallery.")
+    ? (lang === "zh" ? "按石材品种浏览图片，了解天然大理石的纹理与色彩。" : "Browse stone image galleries by variety to explore natural marble colors and patterns.")
     : isMosaic
     ? t("collections_mosaic_subtitle")
     : t("collections_marble_subtitle");
@@ -239,7 +239,7 @@ export default function Collections({ filter }: CollectionsProps) {
       <section className="relative h-[55vh] min-h-[420px] bg-[#e5e5e5] overflow-hidden">
         <img
           {...responsiveImage("/brand-gallery/project-cases-hero.jpg")}
-          alt={lang === "zh" ? "东升石业展厅工程案例" : "Dongsheng Stone project showroom"}
+          alt={lang === "zh" ? "东升石材图集" : "Dongsheng Marble stone gallery"}
           className="w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-black/35" />

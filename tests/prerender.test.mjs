@@ -36,6 +36,15 @@ function rootContent(html) {
     : "";
 }
 
+function decodeHtmlText(text) {
+  return text
+    .replace(/&#x27;/gi, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
+}
+
 function attribute(tag, name) {
   return tag.match(new RegExp(`${name}="([^"]*)"`, "i"))?.[1] ?? "";
 }
@@ -152,6 +161,32 @@ test("product and article pages include the matching structured data type", asyn
       for (const unverifiedApplication of ["Hotel Lobbies", "Villa Living Rooms", "Feature Walls", "Flooring", "Commercial Spaces", "Bathrooms"]) {
         assert.ok(!html.includes(unverifiedApplication), `${route.path} must not claim generic applications without product-specific evidence`);
       }
+    }
+  }
+});
+
+test("case detail pages describe their galleries and expose the actual image list", async () => {
+  const caseRoutes = manifest.routes.filter((route) => /^\/cases\/[^/]+$/.test(route.path));
+  assert.equal(caseRoutes.length, 15, "expected all published stone case galleries");
+
+  for (const route of caseRoutes) {
+    for (const pathname of [route.path, `/zh${route.path}`]) {
+      const html = await readFile(htmlPathForPath(pathname), "utf8");
+      const descriptionTag = html.match(/<meta\s+name="description"[^>]*>/i)?.[0] ?? "";
+      const description = attribute(descriptionTag, "content");
+      const schemas = [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>(.*?)<\/script>/gs)]
+        .map((match) => JSON.parse(match[1]));
+      const gallery = schemas.find((schema) => schema["@type"] === "ImageGallery");
+      const imageList = gallery?.mainEntity;
+
+      assert.ok(description.length > 30, `${pathname} must have a useful route-specific description`);
+      assert.ok(gallery, `${pathname} must identify its image-gallery page`);
+      assert.equal(gallery.url, canonicalForPath(pathname), `${pathname} gallery URL must match canonical`);
+      assert.equal(gallery.description, description, `${pathname} visible summary metadata and gallery description must match`);
+      assert.ok(imageList?.numberOfItems > 0, `${pathname} must state the published image count`);
+      assert.equal(imageList.numberOfItems, imageList.itemListElement.length, `${pathname} must enumerate every gallery image`);
+      assert.ok(imageList.itemListElement.every(({ item }) => item["@type"] === "ImageObject" && item.contentUrl.startsWith("https://dsmar.com/")), `${pathname} must list the real site image URLs`);
+      assert.ok(decodeHtmlText(rootContent(html)).includes(description), `${pathname} gallery summary must be visible in the page`);
     }
   }
 });

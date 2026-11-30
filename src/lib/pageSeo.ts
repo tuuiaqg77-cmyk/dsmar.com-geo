@@ -2,6 +2,7 @@ import categories from "@/data/catalog";
 import { blogPosts } from "@/content/blog-cn";
 import { faqData } from "@/data/faq";
 import { getProjectCase, projectCases } from "@/data/projectCases";
+import type { ProjectCase } from "@/data/projectCases";
 import { getTranslation } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
 
@@ -29,6 +30,29 @@ const pageUrl = (path: string, lang: Lang = "en") => {
   return absoluteUrl(localized.endsWith("/") ? localized : `${localized}/`);
 };
 export const localizedBrand = (lang: Lang) => lang === "zh" ? "东升大理石 DONGSHENG MARBLE" : brand;
+
+function findCatalogProduct(projectCase: ProjectCase) {
+  for (const category of categories) {
+    const product = category.products.find((item) => item.name === projectCase.name);
+    if (product) return { category, product };
+  }
+  return undefined;
+}
+
+export function describeProjectCase(projectCase: ProjectCase, lang: Lang) {
+  const caseTitle = lang === "zh" ? projectCase.name : projectCase.en;
+  const imageCount = projectCase.images.length;
+  const catalogMatch = findCatalogProduct(projectCase);
+  if (catalogMatch) {
+    const tagline = getTranslation(lang, `catalog_product_${catalogMatch.product.id}_tagline`);
+    return lang === "zh"
+      ? `东升大理石「${caseTitle}」石材案例图集收录 ${imageCount} 张图片。${tagline} 可在下方浏览完整图集。`
+      : `Browse Dongsheng Marble's ${caseTitle} stone case gallery with ${imageCount} images. ${tagline} View the full gallery below.`;
+  }
+  return lang === "zh"
+    ? `东升大理石「${caseTitle}」石材案例图集收录 ${imageCount} 张图片，可逐张查看官网发布的图集内容。`
+    : `Browse Dongsheng Marble's ${caseTitle} stone case gallery, with ${imageCount} published images available to view individually.`;
+}
 
 function breadcrumbLabel(segment: string, lang: Lang, precedingSegments: string[] = []) {
   const labels: Record<string, Record<Lang, string>> = {
@@ -170,6 +194,41 @@ function makeStructuredData(pathname: string, lang: Lang, image: string) {
     });
   }
 
+  const caseMatch = pathname.match(/^\/cases\/([^/]+)$/);
+  if (caseMatch) {
+    const projectCase = getProjectCase(caseMatch[1]);
+    if (projectCase) {
+      const caseTitle = lang === "zh" ? projectCase.name : projectCase.en;
+      schemas.push({
+        "@context": "https://schema.org",
+        "@type": "ImageGallery",
+        "@id": `${canonical}#gallery`,
+        name: lang === "zh" ? `${caseTitle}石材案例图集` : `${caseTitle} Stone Case Gallery`,
+        description: describeProjectCase(projectCase, lang),
+        url: canonical,
+        inLanguage: lang === "zh" ? "zh-CN" : "en",
+        primaryImageOfPage: {
+          "@type": "ImageObject",
+          contentUrl: absoluteUrl(projectCase.cover),
+          caption: caseTitle,
+        },
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: projectCase.images.length,
+          itemListElement: projectCase.images.map((image, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            item: {
+              "@type": "ImageObject",
+              name: lang === "zh" ? `${caseTitle}图集图片 ${index + 1}` : `${caseTitle} gallery image ${index + 1}`,
+              contentUrl: absoluteUrl(image),
+            },
+          })),
+        },
+      });
+    }
+  }
+
   const productMatch = pathname.match(/^\/catalog\/([^/]+)\/([^/]+)$/);
   if (productMatch) {
     const category = categories.find((item) => item.key === productMatch[1]);
@@ -299,7 +358,9 @@ export function resolvePageSeo(inputPath: string, lang: Lang = "en"): PageSeo {
     const projectCase = getProjectCase(pathname.slice("/cases/".length));
     const caseTitle = projectCase ? (lang === "zh" ? projectCase.name : projectCase.en) : (lang === "zh" ? "石材图集" : "Stone Gallery");
     title = `${caseTitle} | ${brand}`;
-    description = lang === "zh" ? `东升大理石官网展示的${caseTitle}石材图片。` : `Stone images for ${caseTitle} displayed on the Dongsheng Marble website.`;
+    description = projectCase
+      ? describeProjectCase(projectCase, lang)
+      : (lang === "zh" ? `东升大理石官网展示的${caseTitle}石材图片。` : `Stone images for ${caseTitle} displayed on the Dongsheng Marble website.`);
     if (projectCase) image = projectCase.cover;
   } else if (pathname === "/search") {
     title = lang === "zh" ? "产品搜索 | 东升大理石" : "Product Search | Dongsheng Marble";

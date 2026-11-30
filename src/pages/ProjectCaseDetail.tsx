@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getProjectCase } from "@/data/projectCases";
 import { useLang } from "@/lib/i18n";
+import { describeProjectCase } from "@/lib/pageSeo";
 
 export default function ProjectCaseDetail() {
   const { lang } = useLang();
@@ -46,6 +47,7 @@ export default function ProjectCaseDetail() {
   }
 
   const title = lang === "zh" ? projectCase.name : projectCase.en.toUpperCase();
+  const description = describeProjectCase(projectCase, lang);
   return (
     <div className="bg-white">
       <section className="relative h-[52vh] min-h-[360px] overflow-hidden bg-[#111]">
@@ -64,6 +66,7 @@ export default function ProjectCaseDetail() {
           <div>
             <p className="text-[12px] font-bold text-[#e60012] uppercase">{lang === "zh" ? "案例图集" : "Case gallery"}</p>
             <h2 className="mt-2 text-[1.5rem] md:text-[2rem] font-black text-[var(--ink)]">{lang === "zh" ? "全部项目照片" : "All project photos"}</h2>
+            <p className="mt-3 max-w-[760px] text-[14px] leading-relaxed text-[#555]">{description}</p>
           </div>
           <p className="text-[13px] text-[#555]">{lang === "zh" ? `共 ${projectCase.images.length} 张` : `${projectCase.images.length} photos`}</p>
         </div>

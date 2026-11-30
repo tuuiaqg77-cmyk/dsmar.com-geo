@@ -10,7 +10,7 @@ const slides = [
   { img: "/optimized/project-cases/ziqi-donglai.webp", mobileImg: "/optimized/project-cases/ziqi-donglai.webp", titEn: "PROJECT CASES", titleKey: "home_project_cases_title", descriptionKey: "home_project_cases_desc", href: "/cases" },
   { img: "/hero-slides/hero-desktop-2.jpg", mobileImg: "/optimized/hero-slides/mobile-hero-3.webp", titEn: "GLOBAL SOURCING", titleKey: "home_slide_sourcing_title", descriptionKey: "home_slide_sourcing_desc", href: "/catalog" },
   { img: "/hero-slides/hero-desktop-3.jpg", mobileImg: "/optimized/hero-slides/mobile-hero-4.webp", titEn: "COMPLETE CHAIN", titleKey: "home_slide_chain_title", descriptionKey: "home_slide_chain_desc", href: "/catalog" },
-  { img: "/hero-slides/hero-desktop-4.jpg", mobileImg: "/optimized/hero-slides/mobile-hero-5.webp", titEn: "TOP 100 TAXPAYER", titleKey: "home_slide_taxpayer_title", descriptionKey: "home_slide_taxpayer_desc", href: "/about" },
+  { img: "/hero-slides/hero-desktop-4.jpg", mobileImg: "/optimized/hero-slides/mobile-hero-5.webp", titEn: "QUANZHOU TOP 100 · 2025 & 2024", titleKey: "home_slide_taxpayer_title", descriptionKey: "home_slide_taxpayer_desc", href: "/about" },
 ];
 
 export default function Home() {
@@ -116,10 +116,10 @@ export default function Home() {
         <div className="max-w-[1280px] mx-auto px-6 py-10">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {[
-              { num: "30+", label: t("home_stat_experience") },
-              { num: "900+", label: t("home_stat_employees") },
-              { num: t("home_stat_tax_value"), label: t("home_stat_tax") },
-              { num: "30+", label: t("home_stat_countries") },
+              { num: "1992", label: t("home_stat_history") },
+              { num: "#72", label: t("home_stat_tax_2025") },
+              { num: "#82", label: t("home_stat_tax_2024") },
+              { num: "2022", label: t("home_stat_industry") },
             ].map((s, i) => (
               <div key={i} className="text-center">
                 <div className="text-[#e60012] text-[clamp(1.8rem,3vw,2.5rem)] font-black tracking-[0.02em] leading-none mb-2">{s.num}</div>

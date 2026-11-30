@@ -2,6 +2,14 @@ import { Link } from "react-router-dom";
 import { optimizedImage, responsiveImage } from "@/lib/images";
 import { useLang } from "@/lib/i18n";
 
+const sources = {
+  history: "https://www.dongshengstone.com/zh/baikefzlc?categoryId=E5",
+  taxpayer2025: "https://www.quanzhou.gov.cn/zfb/xxgk/zfxxgkzl/zfxxgkml/srmzfxxgkml/fpjyylshzc/202603/P020260313464297066973.pdf",
+  taxpayer2024: "https://www.quanzhou.gov.cn/zfb/xxgk/zfxxgkzl/zfxxgkml/srmzfxxgkml/yzdggqtxx/202502/t20250213_3139452.htm",
+  industry2022: "https://gxj.quanzhou.gov.cn/zwgk/tzgg/202210/t20221019_2788897.htm",
+  company2020: "https://www.dongshengstone.com/zh/newsshow?categoryId=D2&id=175",
+};
+
 export default function About() {
   const { t } = useLang();
 
@@ -28,6 +36,7 @@ export default function About() {
           <p>{t("about_story_p1")}</p>
           <p>{t("about_story_p2")}</p>
           <p>{t("about_story_p3")}</p>
+          <a href={sources.history} target="_blank" rel="noreferrer" className="inline-block text-[13px] text-[#e60012] underline underline-offset-4">{t("about_history_source")}</a>
         </div>
         <div className="mt-10 overflow-hidden"><img src={optimizedImage("/catalog-products/dongsheng-about/page-02.jpg")} alt="" className="w-full h-auto object-cover" loading="lazy" decoding="async" /></div>
       </section>
@@ -101,19 +110,28 @@ export default function About() {
             <span className="text-[#111111] text-[11px] font-bold tracking-[0.18em] uppercase block mb-4">HONORS</span>
             <h2 className="text-[#111111] text-[1.4rem] font-black tracking-[0.03em] mb-6">{t("about_honors_title")}</h2>
             <ul className="space-y-3">
-              {[t("about_honor_1"), t("about_honor_2"), t("about_honor_3"), t("about_honor_4"), t("about_honor_5")].map((item, i) => (
-                <li key={i} className="flex items-start gap-3 text-[#737373] text-[14px]"><span className="w-1.5 h-1.5 bg-[#e60012] rounded-full mt-2 shrink-0" />{item}</li>
+              {[
+                { item: t("about_honor_1"), href: sources.taxpayer2025 },
+                { item: t("about_honor_2"), href: sources.taxpayer2024 },
+                { item: t("about_honor_3"), href: sources.industry2022, source: t("about_honor_source_2022") },
+                { item: t("about_honor_4"), href: sources.company2020, source: t("about_honor_source_company") },
+                { item: t("about_honor_5"), href: sources.company2020, source: t("about_honor_source_company") },
+              ].map((honor, i) => (
+                <li key={i} className="flex items-start gap-3 text-[#737373] text-[14px]"><span className="w-1.5 h-1.5 bg-[#e60012] rounded-full mt-2 shrink-0" /><span>{honor.item}<a href={honor.href} target="_blank" rel="noreferrer" className="ml-2 whitespace-nowrap text-[12px] text-[#e60012] underline underline-offset-4">{honor.source ?? t("about_source_label")}</a></span></li>
               ))}
             </ul>
           </div>
           <div>
-            <span className="text-[#111111] text-[11px] font-bold tracking-[0.18em] uppercase block mb-4">TAX CONTRIBUTION</span>
+            <span className="text-[#111111] text-[11px] font-bold tracking-[0.18em] uppercase block mb-4">PUBLIC RECORDS</span>
             <h2 className="text-[#111111] text-[1.4rem] font-black tracking-[0.03em] mb-6">{t("about_operations_title")}</h2>
             <div className="bg-[#f8f8f8] p-6 border border-black/5">
-              <div className="flex items-baseline gap-2 mb-6"><span className="text-[#e60012] text-[2.5rem] font-black">{t("about_tax_total")}</span><span className="text-[#737373] text-[13px]">{t("about_tax_label")}</span></div>
-              <div className="space-y-2">
-                {[{year:"2020",amount:t("about_tax_2020")},{year:"2021",amount:t("about_tax_2021")},{year:"2022",amount:t("about_tax_2022")},{year:"2023",amount:t("about_tax_2023")},{year:"2024",amount:t("about_tax_2024")},{year:"2025",amount:t("about_tax_2025")}].map((item,i) => (
-                  <div key={i} className="flex items-center justify-between py-2 border-b border-black/5 last:border-0"><span className="text-[#111111] text-[14px] font-semibold">{item.year}</span><span className="text-[#737373] text-[14px]">{item.amount}</span></div>
+              <p className="text-[#737373] text-[13px] mb-3">{t("about_tax_label")}</p>
+              <div className="space-y-3">
+                {[
+                  { label: t("about_tax_2025"), href: sources.taxpayer2025, source: t("about_tax_source_2025") },
+                  { label: t("about_tax_2024"), href: sources.taxpayer2024, source: t("about_tax_source_2024") },
+                ].map((item) => (
+                  <div key={item.label} className="flex flex-col gap-1 border-b border-black/5 pb-3 last:border-0 last:pb-0"><span className="text-[#111111] text-[14px] font-semibold">{item.label}</span><a href={item.href} target="_blank" rel="noreferrer" className="text-[#e60012] text-[12px] underline underline-offset-4">{item.source}</a></div>
                 ))}
               </div>
             </div>

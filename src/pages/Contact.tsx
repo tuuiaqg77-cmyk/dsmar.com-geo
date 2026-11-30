@@ -260,7 +260,7 @@ export default function Contact() {
         <div className="absolute inset-0 bg-black/55" />
         <div className="absolute inset-0 flex items-center justify-center text-center px-6">
           <div>
-            <span className="text-white/85 text-[12px] font-bold tracking-[0.12em] uppercase">Contact</span>
+            <span className="text-white/85 text-[12px] font-bold tracking-[0.12em] uppercase">{t("contact_hero_eyebrow")}</span>
             <h1 className="text-white text-[clamp(1.8rem,4vw,3rem)] font-black tracking-[0.02em] mt-3 mb-3">{t("contact_title")}</h1>
             <p className="text-white/85 text-[15px] max-w-[520px] mx-auto leading-relaxed">{t("contact_hero_desc")}</p>
           </div>

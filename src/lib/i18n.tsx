@@ -221,6 +221,7 @@ const translations: Record<string, { zh: string; en: string }> = {
   "faq_cta_contact": { zh: "联系我们", en: "Contact Us" },
 
   "contact_hero_alt": { zh: "联系我们", en: "Contact Dongsheng" },
+  "contact_hero_eyebrow": { zh: "东升大理石", en: "DONGSHENG MARBLE" },
   "contact_title": { zh: "联系我们", en: "CONTACT US" },
   "contact_hero_desc": { zh: "无论您有项目需要询盘，还是想了解更多产品信息，我们都期待听到您的声音。", en: "Whether you need a project quotation or more information about our products, we look forward to hearing from you." },
   "contact_info_title": { zh: "与我们取得联系", en: "GET IN TOUCH" },

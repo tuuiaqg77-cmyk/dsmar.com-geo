@@ -246,7 +246,7 @@ test("organization structured data uses the published company identity and conta
   assert.ok(organizationScript, "homepage must include Organization JSON-LD");
   assert.equal(organizationScript.name, "DONGSHENG MARBLE");
   assert.ok(organizationScript.alternateName.includes("东升大理石"));
-  assert.equal("legalName" in organizationScript, false, "unconfirmed legal entity spelling must not be asserted");
+  assert.equal(organizationScript.legalName, "福建省东升石业股份有限公司", "legal name must match the official company profile");
   assert.equal("foundingDate" in organizationScript, false, "the site shows both 1992 and 2000 milestones; do not infer a founding date");
   assert.equal(organizationScript.telephone, "+86 139 5994 8672");
   assert.equal(organizationScript.email, "dongshengmarble@gmail.com");

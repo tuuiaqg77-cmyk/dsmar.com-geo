@@ -8,6 +8,11 @@
       "permanent": true
     },
     {
+      "source": "/contact-us/",
+      "destination": "https://dsmar.com/contact/",
+      "permanent": true
+    },
+    {
       "source": "/contact-us/:path*",
       "destination": "https://dsmar.com/contact/:path*",
       "permanent": true

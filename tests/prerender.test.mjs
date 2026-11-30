@@ -191,6 +191,7 @@ test("legacy collection URLs permanently redirect to current catalog and case pa
 
   for (const [source, destination] of [
     ["/contact-us", "https://dsmar.com/contact/"],
+    ["/contact-us/", "https://dsmar.com/contact/"],
     ["/contact-us/:path*", "https://dsmar.com/contact/:path*"],
     ["/collections", "/catalog"],
     ["/collections/product/:id", "/catalog"],

@@ -2,12 +2,6 @@ import { Link } from "react-router-dom";
 import { responsiveImage } from "@/lib/images";
 import { useLang } from "@/lib/i18n";
 import { faqData, getFaqTranslation } from "@/data/faq";
-import {
-  Accordion,
-  AccordionItem,
-  AccordionTrigger,
-  AccordionContent,
-} from "../components/ui/accordion";
 
 export default function FAQ() {
   const { t, lang } = useLang();
@@ -39,22 +33,21 @@ export default function FAQ() {
               <h2 className="text-[#111111] text-[1.3rem] font-black tracking-[0.03em] mb-6 pb-3 border-b border-black/5">
                 {t(group.categoryKey)}
               </h2>
-              <Accordion type="single" collapsible className="space-y-1">
-                {group.items.map((item, i) => (
-                  <AccordionItem
-                    key={i}
-                    value={`${group.categoryKey}-${i}`}
-                    className="border border-black/5 bg-white hover:border-black/10 transition-colors px-6"
+              <div className="space-y-3">
+                {group.items.map((item) => (
+                  <article
+                    key={item.questionKey}
+                    className="border border-black/5 bg-white px-6 py-5 transition-colors hover:border-black/10"
                   >
-                    <AccordionTrigger className="text-[#111111] text-[14px] font-semibold tracking-[0.03em] py-4 hover:no-underline text-left">
+                    <h3 className="text-[#111111] text-[14px] font-semibold tracking-[0.03em]">
                       {getFaqTranslation(lang, item.questionKey)}
-                    </AccordionTrigger>
-                    <AccordionContent className="text-[#111111]/60 text-[14px] leading-[1.8] pb-5">
+                    </h3>
+                    <p className="mt-3 text-[#111111]/60 text-[14px] leading-[1.8]">
                       {getFaqTranslation(lang, item.answerKey)}
-                    </AccordionContent>
-                  </AccordionItem>
+                    </p>
+                  </article>
                 ))}
-              </Accordion>
+              </div>
             </div>
           ))}
         </div>

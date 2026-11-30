@@ -117,7 +117,7 @@ export default function About() {
                 { item: t("about_honor_4"), href: sources.company2020, source: t("about_honor_source_company") },
                 { item: t("about_honor_5"), href: sources.company2020, source: t("about_honor_source_company") },
               ].map((honor, i) => (
-                <li key={i} className="flex items-start gap-3 text-[#737373] text-[14px]"><span className="w-1.5 h-1.5 bg-[#e60012] rounded-full mt-2 shrink-0" /><span>{honor.item}<a href={honor.href} target="_blank" rel="noreferrer" className="ml-2 whitespace-nowrap text-[12px] text-[#e60012] underline underline-offset-4">{honor.source ?? t("about_source_label")}</a></span></li>
+                <li key={i} className="flex items-start gap-3 text-[#737373] text-[14px]"><span className="w-1.5 h-1.5 bg-[#e60012] rounded-full mt-2 shrink-0" /><span className="min-w-0">{honor.item}<a href={honor.href} target="_blank" rel="noreferrer" className="ml-2 break-words text-[12px] text-[#e60012] underline underline-offset-4">{honor.source ?? t("about_source_label")}</a></span></li>
               ))}
             </ul>
           </div>

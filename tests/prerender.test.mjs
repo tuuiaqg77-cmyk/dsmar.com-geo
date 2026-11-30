@@ -122,6 +122,10 @@ test("sitemap contains exactly the indexable prerendered routes and no unverifie
 test("GEO resources expose official pages and bilingual FAQ data", () => {
   assert.match(llms, /^# DONGSHENG MARBLE/m);
   assert.match(llms, /Marble block sourcing and wholesale, plus marble slab production and processing\./);
+  assert.match(llms, /The stone business began in 1992; the company was established in 2000\./);
+  assert.match(llms, /石材业务始于1992年；公司成立于2000年。/);
+  assert.match(llms, /Fujian Dongsheng Stone Industry Co\., Ltd\./);
+  assert.match(llms, /当前库存及具体项目供货情况请向公司确认。/);
   assert.match(llms, /\[Stone Galleries\]\(https:\/\/dsmar\.com\/cases\/\):/);
   assert.match(llms, /\[石材图集\]\(https:\/\/dsmar\.com\/zh\/cases\/\):/);
   assert.doesNotMatch(llms, /Project cases|工程案例/);
@@ -144,6 +148,14 @@ test("GEO resources expose official pages and bilingual FAQ data", () => {
   }
   assert.ok(faqByLanguage.get("en").mainEntity.some(({ name }) => name.startsWith("What is the difference")));
   assert.ok(faqByLanguage.get("zh-CN").mainEntity.some(({ name }) => name.startsWith("天然大理石和人造石")));
+});
+
+test("company profile distinguishes business history from legal company founding", async () => {
+  for (const pathname of ["/about", "/zh/about"]) {
+    const html = await readFile(htmlPathForPath(pathname), "utf8");
+    assert.ok(html.includes("1992"), `${pathname} must state when the stone business began`);
+    assert.ok(html.includes("2000"), `${pathname} must state when the company was established`);
+  }
 });
 
 test("product and article pages include the matching structured data type", async () => {

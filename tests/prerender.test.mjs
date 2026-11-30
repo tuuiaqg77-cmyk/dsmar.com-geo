@@ -254,6 +254,27 @@ test("company profile distinguishes business history from legal company founding
   }
 });
 
+test("homepage, company profile, and FAQ metadata summarize verified facts in both languages", async () => {
+  const expectations = [
+    ["/", ["1992", "2000", "marble and granite blocks", "slab processing"], ["1992", "2000", "大理石、花岗岩荒料", "大板生产加工"]],
+    ["/about", ["Fujian Dongsheng Stone Industry Co., Ltd.", "Shuitou", "1992", "marble/granite blocks"], ["福建省东升石业股份有限公司", "水头镇", "1992"]],
+    ["/faq", ["natural marble", "engineered stone", "stock", "specifications"], ["天然大理石", "人造石", "库存", "规格"]],
+  ];
+
+  for (const [pathname, englishPhrases, chinesePhrases] of expectations) {
+    for (const [route, phrases, limit] of [[pathname === "/" ? "/" : pathname, englishPhrases, 180], [pathname === "/" ? "/zh/" : `/zh${pathname}`, chinesePhrases, 100]]) {
+      const html = await readFile(htmlPathForPath(route), "utf8");
+      const descriptionTag = html.match(/<meta\s+name="description"[^>]*>/i)?.[0] ?? "";
+      const description = decodeHtmlText(attribute(descriptionTag, "content"));
+      assert.ok(description, `${route} must have a description`);
+      assert.ok(description.length <= limit, `${route} description must stay concise (${description.length}/${limit})`);
+      for (const phrase of phrases) {
+        assert.ok(description.toLowerCase().includes(phrase.toLowerCase()), `${route} must include ${phrase}`);
+      }
+    }
+  }
+});
+
 test("homepage does not promise ready stock without current inventory data", async () => {
   for (const pathname of ["/", "/zh/"]) {
     const html = await readFile(htmlPathForPath(pathname), "utf8");
@@ -399,7 +420,12 @@ test("organization structured data uses the published company identity and conta
   assert.equal(organizationScript.logo, "https://dsmar.com/logo-en.png");
   assert.equal(organizationScript.description, "Sales and wholesale of imported marble and granite blocks; production and processing of marble and granite slabs; and import-export trade.");
   assert.equal(organizationScript.legalName, "福建省东升石业股份有限公司", "legal name must match the official company profile");
-  assert.equal("foundingDate" in organizationScript, false, "the site shows both 1992 and 2000 milestones; do not infer a founding date");
+  assert.equal(organizationScript.foundingDate, "2000", "foundingDate must use the legal company establishment year, not the earlier business milestone");
+  assert.deepEqual(organizationScript.knowsAbout, [
+    "Imported marble and granite block sales and wholesale",
+    "Marble and granite slab production and processing",
+    "Natural stone import-export trade",
+  ]);
   assert.equal(organizationScript.telephone, "+86 139 5994 8672");
   assert.equal(organizationScript.email, "dongshengmarble@gmail.com");
   assert.equal(organizationScript.address.addressLocality, "Nan'an");
@@ -410,6 +436,8 @@ test("organization structured data uses the published company identity and conta
     .map((match) => JSON.parse(match[1]))
     .find((schema) => schema["@type"] === "Organization");
   assert.equal(chineseOrganization.description, "主营进口大理石、花岗岩荒料销售与批发，大理石、花岗岩大板生产加工及进出口贸易。");
+  assert.equal(chineseOrganization.foundingDate, "2000");
+  assert.deepEqual(chineseOrganization.knowsAbout, ["进口大理石和花岗岩荒料销售与批发", "大理石和花岗岩大板生产加工", "石材进出口贸易"]);
 });
 
 test("breadcrumbs use visible category, product, and article names instead of URL slugs", async () => {

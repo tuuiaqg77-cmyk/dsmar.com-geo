@@ -158,6 +158,16 @@ test("company profile distinguishes business history from legal company founding
     assert.ok(html.includes("2000"), `${pathname} must state when the company was established`);
     assert.doesNotMatch(html, /GLOBAL STONE BLOCK SOURCING|DIRECT GLOBAL QUARRY SOURCING|全球荒料采购能力|全球矿山直采|矿山直供/);
     assert.doesNotMatch(html, /QUALITY ASSURANCE|品质保障/);
+    assert.doesNotMatch(html, /LIXIN STONE CITY UPGRADE|DONGSHENG JIASHIDE MINING|立信石材城升级|东升佳士得矿业/);
+    assert.match(html, /21 businesses and 65 saws|21家企业的65台拉锯/);
+    assert.match(html, /newsshow\?categoryId=D2&amp;id=182/);
+  }
+});
+
+test("homepage does not promise ready stock without current inventory data", async () => {
+  for (const pathname of ["/", "/zh/"]) {
+    const html = await readFile(htmlPathForPath(pathname), "utf8");
+    assert.doesNotMatch(html, /Ready stock|现货常备/);
   }
 });
 

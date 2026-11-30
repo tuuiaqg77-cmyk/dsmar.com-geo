@@ -4,6 +4,7 @@ import { useLang } from "@/lib/i18n";
 
 const sources = {
   history: "https://www.dongshengstone.com/zh/baikefzlc?categoryId=E5",
+  nantong2025: "https://www.dongshengstone.com/zh/newsshow?categoryId=D2&id=182",
   taxpayer2025: "https://www.quanzhou.gov.cn/zfb/xxgk/zfxxgkzl/zfxxgkml/srmzfxxgkml/fpjyylshzc/202603/P020260313464297066973.pdf",
   taxpayer2024: "https://www.quanzhou.gov.cn/zfb/xxgk/zfxxgkzl/zfxxgkml/srmzfxxgkml/yzdggqtxx/202502/t20250213_3139452.htm",
   industry2022: "https://gxj.quanzhou.gov.cn/zwgk/tzgg/202210/t20221019_2788897.htm",
@@ -62,7 +63,7 @@ export default function About() {
             { year: "2001", title: t("about_milestone_2001_title"), desc: t("about_milestone_2001_desc") }, { year: "2005", title: t("about_milestone_2005_title"), desc: t("about_milestone_2005_desc") },
             { year: "2008", title: t("about_milestone_2008_title"), desc: t("about_milestone_2008_desc") }, { year: "2010", title: t("about_milestone_2010_title"), desc: t("about_milestone_2010_desc") },
             { year: "2013", title: t("about_milestone_2013_title"), desc: t("about_milestone_2013_desc") }, { year: "2014", title: t("about_milestone_2014_title"), desc: t("about_milestone_2014_desc") },
-            { year: "2018", title: t("about_milestone_2018_title"), desc: t("about_milestone_2018_desc") }, { year: "2024", title: t("about_milestone_2024_title"), desc: t("about_milestone_2024_desc") },
+            { year: "2018", title: t("about_milestone_2018_title"), desc: t("about_milestone_2018_desc") },
             { year: "2025", title: t("about_milestone_2025_title"), desc: t("about_milestone_2025_desc") },
           ].map((item, i) => (
             <div key={i} className={`relative flex items-start gap-6 mb-10 md:mb-14 ${i % 2 === 0 ? "md:flex-row" : "md:flex-row-reverse"}`}>
@@ -71,6 +72,7 @@ export default function About() {
                 <span className="text-[#e60012] text-[1.1rem] font-black tracking-[0.02em]">{item.year}</span>
                 <h3 className="text-[#111111] text-[1rem] font-bold tracking-[0.03em] mt-1">{item.title}</h3>
                 <p className="text-[#737373] text-[13px] mt-1">{item.desc}</p>
+                {item.year === "2025" && <a href={sources.nantong2025} target="_blank" rel="noreferrer" className="inline-block text-[12px] text-[#e60012] underline underline-offset-4 mt-2">{t("about_milestone_source")}</a>}
               </div>
             </div>
           ))}

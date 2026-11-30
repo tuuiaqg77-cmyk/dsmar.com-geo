@@ -9,6 +9,7 @@
     "typecheck": "tsc -b",
     "lint": "eslint .",
     "preview": "vite preview",
+    "submit:indexnow": "node scripts/submit-indexnow.mjs",
     "optimize:web-images": "node scripts/optimize-web-images.mjs"
   },
   "dependencies": {

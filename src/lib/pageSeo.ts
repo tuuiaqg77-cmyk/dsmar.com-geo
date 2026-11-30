@@ -98,8 +98,8 @@ function makeStructuredData(pathname: string, lang: Lang, image: string, pageCop
       sameAs: ["https://www.dongshengstone.com/"],
       logo: absoluteUrl("/logo-en.png"),
       description: lang === "zh"
-        ? "主营大理石荒料采购、批发及大板生产加工。"
-        : "Marble block sourcing and wholesale, plus marble slab production and processing.",
+        ? "主营进口大理石、花岗岩荒料销售与批发，大理石、花岗岩大板生产加工及进出口贸易。"
+        : "Sales and wholesale of imported marble and granite blocks; production and processing of marble and granite slabs; and import-export trade.",
       url: pageUrl("/", lang),
       telephone: "+86 139 5994 8672",
       email: "dongshengmarble@gmail.com",

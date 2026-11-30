@@ -10,7 +10,7 @@ initializeConsentMode()
 const root = document.getElementById('root')!
 const app = (
   <StrictMode>
-    <LangProvider>
+    <LangProvider initialLang={/^\/zh(?:\/|$)/.test(window.location.pathname) ? 'zh' : 'en'}>
       <App />
     </LangProvider>
   </StrictMode>

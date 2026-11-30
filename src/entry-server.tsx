@@ -6,11 +6,14 @@ import { renderToPipeableStream } from "react-dom/server";
 import { StaticRouter } from "react-router-dom";
 import { AppRoutes } from "./App";
 import { LangProvider } from "./lib/i18n";
-import { resolvePageSeo } from "./lib/pageSeo";
+import { localizedPath, resolvePageSeo } from "./lib/pageSeo";
 
-export { resolvePageSeo };
+export { localizedPath, resolvePageSeo };
 
 export function render(url: string) {
+  const isChinese = /^\/zh(?:\/|$)/.test(url.split("?")[0]);
+  const initialLang = isChinese ? "zh" : "en";
+  const basename = isChinese ? "/zh" : undefined;
   return new Promise<string>((resolve, reject) => {
     const body = new PassThrough();
     const chunks: Buffer[] = [];
@@ -25,8 +28,8 @@ export function render(url: string) {
     const stream = renderToPipeableStream(
       createElement(
         StaticRouter,
-        { location: url },
-        createElement(LangProvider, null, createElement(AppRoutes)),
+        { basename, location: url },
+        createElement(LangProvider, { initialLang }, createElement(AppRoutes)),
       ),
       {
         onAllReady() {

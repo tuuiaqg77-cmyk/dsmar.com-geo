@@ -18,7 +18,7 @@ function prefetchCatalog() {
 
 export default function Navbar() {
   const location = useLocation();
-  const { t, lang, setLang } = useLang();
+  const { t, lang } = useLang();
   const [scrolled, setScrolled] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -104,6 +104,15 @@ export default function Navbar() {
     setMenuOpen((open) => !open);
   }
 
+  function switchLanguage(nextLang: "zh" | "en") {
+    if (nextLang === lang) return;
+    const currentPath = window.location.pathname.replace(/^\/zh(?=\/|$)/, "") || "/";
+    const localizedPath = nextLang === "zh"
+      ? `/zh${currentPath === "/" ? "/" : currentPath}`
+      : currentPath;
+    window.location.assign(`${localizedPath}${window.location.search}${window.location.hash}`);
+  }
+
   return (
     <>
       <div className="w-full bg-white border-b border-black/5 text-[#444] text-[12px]">
@@ -117,9 +126,9 @@ export default function Navbar() {
               <span aria-hidden="true" className="text-black/20">|</span>
             </span>
             <span className="flex items-center text-[12px] font-semibold">
-              <button onClick={() => setLang("zh")} aria-label={lang === "zh" ? "当前语言：中文" : "切换到中文"} className={`min-w-[44px] min-h-[44px] ${lang === "zh" ? "text-[#e60012]" : "text-[#444]"}`}>简</button>
+              <button onClick={() => switchLanguage("zh")} aria-label={lang === "zh" ? "当前语言：中文" : "切换到中文"} className={`min-w-[44px] min-h-[44px] ${lang === "zh" ? "text-[#e60012]" : "text-[#444]"}`}>简</button>
               <span aria-hidden="true" className="text-black/20">/</span>
-              <button onClick={() => setLang("en")} aria-label={lang === "en" ? "Current language: English" : "Switch to English"} className={`min-w-[44px] min-h-[44px] ${lang === "en" ? "text-[#e60012]" : "text-[#444]"}`}>EN</button>
+              <button onClick={() => switchLanguage("en")} aria-label={lang === "en" ? "Current language: English" : "Switch to English"} className={`min-w-[44px] min-h-[44px] ${lang === "en" ? "text-[#e60012]" : "text-[#444]"}`}>EN</button>
             </span>
           </span>
         </div>

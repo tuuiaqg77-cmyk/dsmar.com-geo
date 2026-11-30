@@ -397,12 +397,19 @@ test("organization structured data uses the published company identity and conta
   assert.ok(organizationScript.alternateName.includes("东升大理石"));
   assert.ok(organizationScript.alternateName.includes("DONGSHENG STONE"));
   assert.equal(organizationScript.logo, "https://dsmar.com/logo-en.png");
+  assert.equal(organizationScript.description, "Sales and wholesale of imported marble and granite blocks; production and processing of marble and granite slabs; and import-export trade.");
   assert.equal(organizationScript.legalName, "福建省东升石业股份有限公司", "legal name must match the official company profile");
   assert.equal("foundingDate" in organizationScript, false, "the site shows both 1992 and 2000 milestones; do not infer a founding date");
   assert.equal(organizationScript.telephone, "+86 139 5994 8672");
   assert.equal(organizationScript.email, "dongshengmarble@gmail.com");
   assert.equal(organizationScript.address.addressLocality, "Nan'an");
   assert.equal(organizationScript.contactPoint.email, "dongshengmarble@gmail.com");
+
+  const chineseHtml = await readFile(htmlPathForPath("/zh/"), "utf8");
+  const chineseOrganization = [...chineseHtml.matchAll(/<script[^>]*application\/ld\+json[^>]*>(.*?)<\/script>/gs)]
+    .map((match) => JSON.parse(match[1]))
+    .find((schema) => schema["@type"] === "Organization");
+  assert.equal(chineseOrganization.description, "主营进口大理石、花岗岩荒料销售与批发，大理石、花岗岩大板生产加工及进出口贸易。");
 });
 
 test("breadcrumbs use visible category, product, and article names instead of URL slugs", async () => {

@@ -237,8 +237,11 @@ function makeStructuredData(pathname: string, lang: Lang, image: string, pageCop
             item: {
               "@type": "Product",
               name: getTranslation(lang, `catalog_product_${product.id}_name`),
+              description: getTranslation(lang, `catalog_product_${product.id}_tagline`),
+              category: categoryName,
               image: absoluteUrl(product.cover),
               url: pageUrl(`/catalog/${category.key}/${product.id}`, lang),
+              brand: { "@type": "Brand", name: brand },
             },
           })),
         },

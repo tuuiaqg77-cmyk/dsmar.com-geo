@@ -244,7 +244,9 @@ function makeStructuredData(pathname: string, lang: Lang, image: string, pageCop
               name: getTranslation(lang, `catalog_product_${product.id}_name`),
               description: getTranslation(lang, `catalog_product_${product.id}_tagline`),
               category: categoryName,
-              image: absoluteUrl(product.cover),
+              image: [...new Set([product.cover, ...(product.images ?? [])])]
+                .slice(0, 4)
+                .map(absoluteUrl),
               url: pageUrl(`/catalog/${category.key}/${product.id}`, lang),
               brand: { "@type": "Brand", name: brand },
             },
@@ -398,12 +400,12 @@ export function resolvePageSeo(inputPath: string, lang: Lang = "en"): PageSeo {
     title = lang === "zh" ? "东升大理石 | 天然石材供应商" : "Dongsheng Marble | Natural Stone Supplier";
     description = lang === "zh"
       ? "东升石材事业始于1992年，公司成立于2000年，业务包括进口大理石、花岗岩荒料销售与批发，大板生产加工及进出口贸易。浏览产品目录或提交项目需求。"
-      : "Dongsheng wholesales imported marble and granite blocks, processes slabs and handles import-export trade. Its stone business began in 1992; the company was established in 2000.";
+      : "Dongsheng wholesales imported marble and granite blocks, handles slab processing and import-export trade. Its stone business began in 1992; the company was established in 2000.";
   } else if (pathname === "/about") {
     title = lang === "zh" ? "关于东升大理石 | 企业介绍" : "About Dongsheng Marble | Company Profile";
     description = lang === "zh"
       ? "福建省东升石业股份有限公司成立于2000年，石材事业始于1992年，位于福建省南安市水头镇。官网介绍业务包括进口大理石、花岗岩荒料销售与批发、大板加工及进出口贸易。"
-      : "Established in Nan'an in 2000, Dongsheng's stone business began in 1992. It wholesales imported marble and granite blocks, processes slabs, and handles import-export trade.";
+      : "Fujian Dongsheng Stone Industry Co., Ltd.: stone business since 1992; established in 2000 in Shuitou, Nan'an. It wholesales imported marble and granite blocks and processes slabs.";
   } else if (pathname === "/contact") {
     title = lang === "zh" ? "联系东升大理石 | 产品与项目询盘" : "Contact Dongsheng Marble | Product and Project Inquiries";
     description = lang === "zh" ? "通过东升大理石官网提交产品、材料或项目相关询盘。" : "Send Dongsheng Marble an inquiry about products, materials, or a project.";

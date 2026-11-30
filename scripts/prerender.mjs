@@ -63,6 +63,7 @@ try {
   const { prerenderRoutes } = await vite.ssrLoadModule("/src/lib/prerenderRoutes.ts");
   const { faqData, getFaqTranslation } = await vite.ssrLoadModule("/src/data/faq.ts");
   const { default: catalogCategories } = await vite.ssrLoadModule("/src/data/catalog.ts");
+  const { blogPosts } = await vite.ssrLoadModule("/src/content/blog-cn.ts");
   const { getTranslation } = await vite.ssrLoadModule("/src/lib/i18n.tsx");
   const template = await readFile(path.join(dist, "index.html"), "utf8");
   const sitemapRoutes = [];
@@ -191,6 +192,27 @@ try {
       ]),
     ]),
   ].join("\n");
+  const articlesMarkdown = [
+    "# DONGSHENG MARBLE Articles",
+    "",
+    "> This index lists published English and Chinese articles, their summaries, publication dates, and cited sources. The linked article is the source of record for the full content.",
+    "> 本索引列出已发布的中英文文章、摘要、发布日期和引用来源；完整内容以对应文章页面为准。",
+    "",
+    ...blogPosts.flatMap((post) => [
+      `## ${post.title.en} / ${post.title.zh}`,
+      "",
+      `- Published: ${post.date}`,
+      ...(post.updatedAt ? [`- Updated: ${post.updatedAt}`] : []),
+      `- Category: ${post.category.en} / ${post.category.zh}`,
+      `- [English article](${siteUrl}/blog/${post.slug}/) · [中文文章](${siteUrl}/zh/blog/${post.slug}/)`,
+      `- English summary: ${post.summary.en}`,
+      `- 中文摘要：${post.summary.zh}`,
+      ...(post.sources?.length ? [
+        `- Sources: ${post.sources.map((source) => `[${source.name.en} / ${source.name.zh}](${source.url})`).join("; ")}`,
+      ] : []),
+      "",
+    ]),
+  ].join("\n");
   const llms = [
     "# DONGSHENG MARBLE",
     "",
@@ -238,6 +260,7 @@ try {
     `- [FAQ JSON-LD](${siteUrl}/ai/faq.json): Bilingual questions and answers published on the FAQ page.`,
     `- [Product catalog (Markdown)](${siteUrl}/ai/catalog.md): Bilingual product names, catalog descriptions, product pages, and images. Availability and specifications require confirmation.`,
     `- [FAQ (Markdown)](${siteUrl}/ai/faq.md): The published questions and answers in English and Chinese.`,
+    `- [Articles (Markdown)](${siteUrl}/ai/articles.md): Bilingual article titles, publication dates, summaries, and cited sources.`,
     `- [XML sitemap](${siteUrl}/sitemap.xml): Indexable pages on this website.`,
     "",
   ].join("\n");
@@ -248,6 +271,7 @@ try {
   await writeFile(path.join(dist, "ai", "faq.json"), `${JSON.stringify(faqResource, null, 2)}\n`);
   await writeFile(path.join(dist, "ai", "catalog.md"), `${catalogMarkdown}\n`);
   await writeFile(path.join(dist, "ai", "faq.md"), `${faqMarkdown}\n`);
+  await writeFile(path.join(dist, "ai", "articles.md"), `${articlesMarkdown}\n`);
   await writeFile(path.join(dist, "llms.txt"), llms);
   console.log(`Prerendered ${prerenderRoutes.length * 2} routes (${sitemapRoutes.length} indexable URLs across English and Chinese).`);
 } finally {

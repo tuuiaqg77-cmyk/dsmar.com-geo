@@ -85,6 +85,7 @@ const translations: Record<string, { zh: string; en: string }> = {
   "home_catalog_view_all": { zh: "查看全部品种", en: "View All Collections" },
 
   "about_hero_alt": { zh: "关于东升", en: "About Dongsheng" },
+  "about_company_profile_image_alt": { zh: "东升石业企业简介画册封面，展示大理石室内空间", en: "Dongsheng Stone company profile cover featuring a marble interior." },
   "about_title": { zh: "关于东升", en: "ABOUT DONGSHENG" },
   "about_hero_desc": { zh: "石材事业始于1992年 | 公司成立于2000年 | 进口荒料销售与批发 | 大板生产加工 | 进出口贸易", en: "Stone business since 1992 | Company established in 2000 | Imported block sales and wholesale | Slab production and processing | Import-export trade" },
   "about_story_title": { zh: "三十余年 · 只做一件事", en: "OVER 30 YEARS · ONE FOCUS" },

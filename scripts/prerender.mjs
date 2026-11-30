@@ -40,6 +40,8 @@ const vite = await createServer({
 try {
   const { render, resolvePageSeo } = await vite.ssrLoadModule("/src/entry-server.tsx");
   const { prerenderRoutes } = await vite.ssrLoadModule("/src/lib/prerenderRoutes.ts");
+  const { faqData } = await vite.ssrLoadModule("/src/data/faq.ts");
+  const { getTranslation } = await vite.ssrLoadModule("/src/lib/i18n.tsx");
   const template = await readFile(path.join(dist, "index.html"), "utf8");
   const sitemapRoutes = [];
 
@@ -68,8 +70,47 @@ try {
   }
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapRoutes.join("\n")}\n</urlset>\n`;
+  const faqEntries = faqData.flatMap(({ items }) => items.flatMap(({ questionKey, answerKey }) =>
+    ["en", "zh"].map((lang) => ({
+      "@type": "Question",
+      inLanguage: lang,
+      name: getTranslation(lang, questionKey),
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: getTranslation(lang, answerKey),
+      },
+    })),
+  ));
+  const faqResource = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    url: `${siteUrl}/faq/`,
+    mainEntity: faqEntries,
+  };
+  const llms = [
+    "# DONGSHENG MARBLE",
+    "",
+    "> Marble block sourcing and wholesale, plus marble slab production and processing.",
+    "",
+    "## Official pages",
+    `- [Home](${siteUrl}/): Official company website.`,
+    `- [About](${siteUrl}/about/): Company profile and capabilities.`,
+    `- [Catalog](${siteUrl}/catalog/): Marble product catalog.`,
+    `- [Project cases](${siteUrl}/cases/): Published project case gallery.`,
+    `- [FAQ](${siteUrl}/faq/): Customer questions and answers.`,
+    `- [Articles](${siteUrl}/blog/): Marble-related articles.`,
+    `- [Contact](${siteUrl}/contact/): Official contact information.`,
+    "",
+    "## Machine-readable data",
+    `- [FAQ JSON-LD](${siteUrl}/ai/faq.json): Bilingual questions and answers published on the FAQ page.`,
+    `- [XML sitemap](${siteUrl}/sitemap.xml): Indexable pages on this website.`,
+    "",
+  ].join("\n");
   await writeFile(path.join(dist, "sitemap.xml"), sitemap);
   await writeFile(path.join(dist, "prerender-manifest.json"), `${JSON.stringify({ routes: prerenderRoutes }, null, 2)}\n`);
+  await mkdir(path.join(dist, "ai"), { recursive: true });
+  await writeFile(path.join(dist, "ai", "faq.json"), `${JSON.stringify(faqResource, null, 2)}\n`);
+  await writeFile(path.join(dist, "llms.txt"), llms);
   console.log(`Prerendered ${prerenderRoutes.length} routes (${sitemapRoutes.length} indexable).`);
 } finally {
   await vite.close();

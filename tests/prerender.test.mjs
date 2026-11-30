@@ -8,6 +8,8 @@ const manifest = JSON.parse(await readFile(path.join(dist, "prerender-manifest.j
 const routeByPath = new Map(manifest.routes.map((route) => [route.path, route]));
 const sitemap = await readFile(path.join(dist, "sitemap.xml"), "utf8");
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+const llms = await readFile(path.join(dist, "llms.txt"), "utf8");
+const faqResource = JSON.parse(await readFile(path.join(dist, "ai", "faq.json"), "utf8"));
 
 function htmlPath(route) {
   return route.path === "/"
@@ -58,6 +60,24 @@ test("sitemap contains exactly the indexable prerendered routes and no unverifie
   assert.ok(expectedUrls.some((url) => url.includes("/blog/") && url !== "https://dsmar.com/blog"));
   assert.ok(!sitemap.includes("/collections"), "GANI-sourced collection routes must stay out of Dongsheng sitemap");
   assert.ok(!sitemap.includes("/search"), "search must stay out of sitemap");
+});
+
+test("GEO resources expose official pages and bilingual FAQ data", () => {
+  assert.match(llms, /^# DONGSHENG MARBLE/m);
+  assert.match(llms, /Marble block sourcing and wholesale, plus marble slab production and processing\./);
+  for (const pathname of ["/about/", "/catalog/", "/cases/", "/faq/", "/blog/", "/contact/", "/ai/faq.json", "/sitemap.xml"]) {
+    assert.ok(llms.includes(`https://dsmar.com${pathname}`), `llms.txt must link to ${pathname}`);
+  }
+
+  assert.equal(faqResource["@type"], "FAQPage");
+  assert.equal(faqResource.url, "https://dsmar.com/faq/");
+  assert.equal(faqResource.mainEntity.length, 46, "each of 23 published FAQs must be available in English and Chinese");
+  assert.ok(faqResource.mainEntity.some(({ inLanguage, name }) => inLanguage === "en" && name.startsWith("What is the difference")));
+  assert.ok(faqResource.mainEntity.some(({ inLanguage, name }) => inLanguage === "zh" && name.startsWith("天然大理石和人造石")));
+  for (const item of faqResource.mainEntity) {
+    assert.ok(item.name.trim(), "FAQ question must be present");
+    assert.ok(item.acceptedAnswer.text.trim(), "FAQ answer must be present");
+  }
 });
 
 test("product and article pages include the matching structured data type", async () => {

@@ -6,15 +6,34 @@ import test from "node:test";
 const dist = path.resolve("dist");
 const manifest = JSON.parse(await readFile(path.join(dist, "prerender-manifest.json"), "utf8"));
 const routeByPath = new Map(manifest.routes.map((route) => [route.path, route]));
+const localizedRouteByPath = new Map(manifest.localizedRoutes.map((route) => [route.path, route]));
 const sitemap = await readFile(path.join(dist, "sitemap.xml"), "utf8");
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 const llms = await readFile(path.join(dist, "llms.txt"), "utf8");
 const faqResource = JSON.parse(await readFile(path.join(dist, "ai", "faq.json"), "utf8"));
 
 function htmlPath(route) {
-  return route.path === "/"
+  return htmlPathForPath(route.path);
+}
+
+function htmlPathForPath(pathname) {
+  return pathname === "/"
     ? path.join(dist, "index.html")
-    : path.join(dist, route.path.replace(/^\//, ""), "index.html");
+    : path.join(dist, pathname.replace(/^\//, ""), "index.html");
+}
+
+function canonicalForPath(pathname) {
+  const normalized = pathname.replace(/\/+$/, "") || "/";
+  return `https://dsmar.com${normalized === "/" ? "/" : `${normalized}/`}`;
+}
+
+function rootContent(html) {
+  const rootStart = html.indexOf('<div id="root">');
+  const bodyEnd = html.indexOf("</body>");
+  const rootEnd = html.lastIndexOf("</div>", bodyEnd);
+  return rootStart >= 0 && rootEnd > rootStart
+    ? html.slice(rootStart + '<div id="root">'.length, rootEnd)
+    : "";
 }
 
 function attribute(tag, name) {
@@ -23,6 +42,7 @@ function attribute(tag, name) {
 
 test("prerenders every declared route with unique SEO metadata and real page content", async () => {
   assert.ok(manifest.routes.length > 30, "expected core, case, article, category, and product routes");
+  assert.equal(manifest.localizedRoutes.length, manifest.routes.length, "Chinese route set must mirror all English routes");
   assert.equal(routeByPath.size, manifest.routes.length, "manifest routes must be unique");
 
   const titles = new Set();
@@ -43,16 +63,41 @@ test("prerenders every declared route with unique SEO metadata and real page con
     assert.ok(!titles.has(title), `${route.path} title must be unique`);
     titles.add(title);
     assert.ok(attribute(descriptionTag, "content"), `${route.path} must have a description`);
-    assert.equal(attribute(canonicalTag, "href"), `https://dsmar.com${route.path === "/" ? "/" : `${route.path}/`}`, `${route.path} canonical`);
+    assert.equal(attribute(canonicalTag, "href"), canonicalForPath(route.path), `${route.path} canonical`);
+    assert.equal(attribute(html.match(/<html\b[^>]*>/i)?.[0] ?? "", "lang"), "en", `${route.path} document language`);
     assert.equal(h1Count, 1, `${route.path} must have exactly one H1`);
     assert.ok(rootContent.replace(/<[^>]+>/g, " ").trim().length > 60, `${route.path} must contain server-rendered page copy`);
   }
 });
 
+test("Chinese static routes contain Chinese server-rendered copy and locale-specific SEO", async () => {
+  assert.equal(localizedRouteByPath.size, manifest.localizedRoutes.length, "localized manifest paths must be unique");
+
+  for (const route of manifest.localizedRoutes) {
+    const html = await readFile(htmlPath(route), "utf8");
+    const canonicalTag = html.match(/<link\s+rel="canonical"[^>]*>/i)?.[0] ?? "";
+    const renderedContent = rootContent(html);
+    const expectedCanonical = canonicalForPath(route.path);
+
+    assert.ok(html.includes("lang=\"zh-CN\""), `${route.path} must declare Chinese document language`);
+    assert.equal(attribute(canonicalTag, "href"), expectedCanonical, `${route.path} canonical`);
+    assert.match(html, /<link\s+rel="alternate"\s+hreflang="en"[^>]*>/i, `${route.path} must point to English alternate`);
+    assert.match(html, /<link\s+rel="alternate"\s+hreflang="zh-CN"[^>]*>/i, `${route.path} must identify its Chinese alternate`);
+    assert.match(renderedContent, /[\u3400-\u9fff]/, `${route.path} must contain Chinese server-rendered content`);
+    assert.equal([...html.matchAll(/<h1(?:\s|>)/gi)].length, 1, `${route.path} must have one H1`);
+    assert.ok(renderedContent.replace(/<[^>]+>/g, " ").trim().length > 60, `${route.path} must contain server-rendered page copy`);
+  }
+
+  const home = await readFile(htmlPathForPath("/zh/"), "utf8");
+  assert.match(home, /<title>天然大理石与石材产品目录 \| 东升大理石<\/title>/);
+  const contact = await readFile(htmlPathForPath("/zh/contact"), "utf8");
+  assert.match(contact, /<title>联系东升大理石 \| 产品与项目询盘<\/title>/);
+});
+
 test("sitemap contains exactly the indexable prerendered routes and no unverified collections", () => {
   const expectedUrls = manifest.routes
     .filter((route) => route.indexable)
-    .map((route) => `https://dsmar.com${route.path === "/" ? "/" : `${route.path}/`}`)
+    .flatMap((route) => [canonicalForPath(route.path), canonicalForPath(`/zh${route.path === "/" ? "/" : route.path}`)])
     .sort();
 
   assert.deepEqual([...sitemapUrls].sort(), expectedUrls);
@@ -60,24 +105,33 @@ test("sitemap contains exactly the indexable prerendered routes and no unverifie
   assert.ok(expectedUrls.some((url) => url.includes("/blog/") && url !== "https://dsmar.com/blog"));
   assert.ok(!sitemap.includes("/collections"), "GANI-sourced collection routes must stay out of Dongsheng sitemap");
   assert.ok(!sitemap.includes("/search"), "search must stay out of sitemap");
+  assert.match(sitemap, /xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml"/);
+  assert.match(sitemap, /hreflang="zh-CN"/);
+  assert.match(sitemap, /hreflang="x-default"/);
 });
 
 test("GEO resources expose official pages and bilingual FAQ data", () => {
   assert.match(llms, /^# DONGSHENG MARBLE/m);
   assert.match(llms, /Marble block sourcing and wholesale, plus marble slab production and processing\./);
-  for (const pathname of ["/about/", "/catalog/", "/cases/", "/faq/", "/blog/", "/contact/", "/ai/faq.json", "/sitemap.xml"]) {
+  for (const pathname of ["/about/", "/catalog/", "/cases/", "/faq/", "/blog/", "/contact/", "/ai/faq.json", "/sitemap.xml", "/zh/", "/zh/about/", "/zh/catalog/", "/zh/cases/", "/zh/faq/", "/zh/blog/", "/zh/contact/"]) {
     assert.ok(llms.includes(`https://dsmar.com${pathname}`), `llms.txt must link to ${pathname}`);
   }
 
-  assert.equal(faqResource["@type"], "FAQPage");
-  assert.equal(faqResource.url, "https://dsmar.com/faq/");
-  assert.equal(faqResource.mainEntity.length, 46, "each of 23 published FAQs must be available in English and Chinese");
-  assert.ok(faqResource.mainEntity.some(({ inLanguage, name }) => inLanguage === "en" && name.startsWith("What is the difference")));
-  assert.ok(faqResource.mainEntity.some(({ inLanguage, name }) => inLanguage === "zh" && name.startsWith("天然大理石和人造石")));
-  for (const item of faqResource.mainEntity) {
-    assert.ok(item.name.trim(), "FAQ question must be present");
-    assert.ok(item.acceptedAnswer.text.trim(), "FAQ answer must be present");
+  assert.equal(faqResource["@context"], "https://schema.org");
+  assert.equal(faqResource["@graph"].length, 2, "FAQ JSON-LD must keep the two language pages separate");
+  const faqByLanguage = new Map(faqResource["@graph"].map((page) => [page.inLanguage, page]));
+  assert.equal(faqByLanguage.get("en").url, "https://dsmar.com/faq/");
+  assert.equal(faqByLanguage.get("zh-CN").url, "https://dsmar.com/zh/faq/");
+  for (const language of ["en", "zh-CN"]) {
+    const page = faqByLanguage.get(language);
+    assert.equal(page.mainEntity.length, 23, `${language} FAQ must contain all 23 published questions`);
+    for (const item of page.mainEntity) {
+      assert.ok(item.name.trim(), "FAQ question must be present");
+      assert.ok(item.acceptedAnswer.text.trim(), "FAQ answer must be present");
+    }
   }
+  assert.ok(faqByLanguage.get("en").mainEntity.some(({ name }) => name.startsWith("What is the difference")));
+  assert.ok(faqByLanguage.get("zh-CN").mainEntity.some(({ name }) => name.startsWith("天然大理石和人造石")));
 });
 
 test("product and article pages include the matching structured data type", async () => {
@@ -111,6 +165,8 @@ test("FAQ copy and FAQPage data avoid unverified business commitments", async ()
   const faqSchema = schemas.find((schema) => schema["@type"] === "FAQPage");
 
   assert.ok(faqSchema, "FAQ page must include FAQPage structured data");
+  assert.equal(faqSchema.url, "https://dsmar.com/faq/");
+  assert.equal(faqSchema.inLanguage, "en");
   assert.ok(faqSchema.mainEntity.length > 10, "FAQPage must retain useful customer questions");
   for (const unverifiedClaim of [
     /RMB\s*300/i,
@@ -128,6 +184,19 @@ test("FAQ copy and FAQPage data avoid unverified business commitments", async ()
   ]) {
     assert.doesNotMatch(html, unverifiedClaim, `FAQ must not assert ${unverifiedClaim}`);
   }
+});
+
+test("Chinese FAQ page uses Chinese questions in locale-specific FAQPage data", async () => {
+  const html = await readFile(htmlPathForPath("/zh/faq"), "utf8");
+  const schemas = [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>(.*?)<\/script>/gs)]
+    .map((match) => JSON.parse(match[1]));
+  const faqSchema = schemas.find((schema) => schema["@type"] === "FAQPage");
+
+  assert.ok(faqSchema, "Chinese FAQ page must include FAQPage structured data");
+  assert.equal(faqSchema.url, "https://dsmar.com/zh/faq/");
+  assert.equal(faqSchema.inLanguage, "zh-CN");
+  assert.ok(faqSchema.mainEntity.length > 10);
+  assert.ok(faqSchema.mainEntity.every(({ name }) => /[\u3400-\u9fff]/.test(name)));
 });
 
 test("organization structured data uses the published company identity and contact details", async () => {

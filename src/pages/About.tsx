@@ -39,7 +39,7 @@ export default function About() {
           <p>{t("about_story_p3")}</p>
           <a href={sources.history} target="_blank" rel="noreferrer" className="inline-block text-[13px] text-[#e60012] underline underline-offset-4">{t("about_history_source")}</a>
         </div>
-        <div className="mt-10 overflow-hidden"><img src={optimizedImage("/catalog-products/dongsheng-about/page-02.jpg")} alt="" className="w-full h-auto object-cover" loading="lazy" decoding="async" /></div>
+        <div className="mt-10 overflow-hidden"><img src={optimizedImage("/catalog-products/dongsheng-about/page-02.jpg")} alt={t("about_company_profile_image_alt")} className="w-full h-auto object-cover" loading="lazy" decoding="async" /></div>
       </section>
 
       {/* 经营理念 */}

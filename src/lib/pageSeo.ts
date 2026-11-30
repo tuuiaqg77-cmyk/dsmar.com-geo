@@ -85,7 +85,7 @@ function breadcrumbLabel(segment: string, lang: Lang, precedingSegments: string[
   return labels[segment]?.[lang] ?? segment;
 }
 
-function makeStructuredData(pathname: string, lang: Lang, image: string) {
+function makeStructuredData(pathname: string, lang: Lang, image: string, pageCopy: { title: string; description: string }) {
   const canonical = pageUrl(pathname, lang);
   const schemas: Record<string, unknown>[] = [
     {
@@ -143,6 +143,75 @@ function makeStructuredData(pathname: string, lang: Lang, image: string) {
       })),
     ],
   });
+
+  if (pathname === "/catalog") {
+    schemas.push({
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "@id": `${canonical}#collection`,
+      name: pageCopy.title,
+      description: pageCopy.description,
+      url: canonical,
+      inLanguage: lang === "zh" ? "zh-CN" : "en",
+      isPartOf: { "@id": `${siteUrl}/#website` },
+      mainEntity: {
+        "@type": "ItemList",
+        "@id": `${canonical}#item-list`,
+        numberOfItems: categories.length,
+        itemListElement: categories.map((category, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          item: {
+            "@type": "CollectionPage",
+            name: getTranslation(lang, `catalog_category_${category.key}_name`),
+            description: getTranslation(lang, `catalog_category_${category.key}_desc`),
+            ...(category.heroImg ? { image: absoluteUrl(category.heroImg) } : {}),
+            url: pageUrl(`/catalog/${category.key}`, lang),
+          },
+        })),
+      },
+    });
+  }
+
+  if (pathname === "/blog") {
+    schemas.push({
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "@id": `${canonical}#collection`,
+      name: pageCopy.title,
+      description: pageCopy.description,
+      url: canonical,
+      inLanguage: lang === "zh" ? "zh-CN" : "en",
+      isPartOf: { "@id": `${siteUrl}/#website` },
+      mainEntity: {
+        "@type": "ItemList",
+        "@id": `${canonical}#item-list`,
+        numberOfItems: blogPosts.length,
+        itemListElement: blogPosts.map((post, index) => {
+          const articleUrl = pageUrl(`/blog/${post.slug}`, lang);
+          return {
+            "@type": "ListItem",
+            position: index + 1,
+            item: {
+              "@type": "Article",
+              headline: post.title[lang],
+              description: post.summary[lang],
+              image: absoluteUrl(post.image),
+              datePublished: post.date,
+              ...(post.updatedAt ? { dateModified: post.updatedAt } : {}),
+              ...(post.sources?.length ? { citation: post.sources.map((source) => source.url) } : {}),
+              articleSection: post.category[lang],
+              author: { "@id": `${siteUrl}/#organization` },
+              publisher: { "@id": `${siteUrl}/#organization` },
+              inLanguage: lang === "zh" ? "zh-CN" : "en",
+              url: articleUrl,
+              mainEntityOfPage: articleUrl,
+            },
+          };
+        }),
+      },
+    });
+  }
 
   const categoryMatch = pathname.match(/^\/catalog\/([^/]+)$/);
   if (categoryMatch) {
@@ -389,6 +458,6 @@ export function resolvePageSeo(inputPath: string, lang: Lang = "en"): PageSeo {
     canonical,
     robots: nonIndexable ? "noindex, follow" : "index, follow",
     image,
-    structuredData: makeStructuredData(pathname, lang, image),
+    structuredData: makeStructuredData(pathname, lang, image, { title, description }),
   };
 }

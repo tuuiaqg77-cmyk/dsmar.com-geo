@@ -49,6 +49,20 @@ function attribute(tag, name) {
   return tag.match(new RegExp(`${name}="([^"]*)"`, "i"))?.[1] ?? "";
 }
 
+function schemasIn(html) {
+  return [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>(.*?)<\/script>/gs)]
+    .map((match) => JSON.parse(match[1]));
+}
+
+function uniqueLinkedPaths(html, pattern) {
+  const paths = new Set();
+  for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
+    const pathname = new URL(decodeHtmlText(href), "https://dsmar.com").pathname.replace(/\/+$/, "") || "/";
+    if (pattern.test(pathname)) paths.add(pathname);
+  }
+  return [...paths];
+}
+
 test("prerenders every declared route with unique SEO metadata and real page content", async () => {
   assert.ok(manifest.routes.length > 30, "expected core, case, article, category, and product routes");
   assert.equal(manifest.localizedRoutes.length, manifest.routes.length, "Chinese route set must mirror all English routes");
@@ -149,6 +163,82 @@ test("GEO resources expose official pages and bilingual FAQ data", () => {
   }
   assert.ok(faqByLanguage.get("en").mainEntity.some(({ name }) => name.startsWith("What is the difference")));
   assert.ok(faqByLanguage.get("zh-CN").mainEntity.some(({ name }) => name.startsWith("天然大理石和人造石")));
+});
+
+test("catalog and article collection pages enumerate their real bilingual page links", async () => {
+  const catalogRoutes = manifest.routes.filter((route) => /^\/catalog\/[^/]+$/.test(route.path));
+  const articleRoutes = manifest.routes.filter((route) => /^\/blog\/[^/]+$/.test(route.path));
+  assert.ok(catalogRoutes.length > 0, "catalog must contain published category pages");
+  assert.ok(articleRoutes.length > 0, "blog must contain published article pages");
+
+  const collections = [
+    {
+      path: "/catalog",
+      listedType: "CollectionPage",
+      childRoutes: catalogRoutes,
+      linkPattern: /^\/(?:zh\/)?catalog\/[^/]+$/,
+      childLanguage: (pathname) => pathname.startsWith("/zh/") ? "zh-CN" : "en",
+      validateItem(item, pathname) {
+        assert.ok(item.name.trim(), `${pathname} category entry must have a localized name`);
+        assert.ok(item.description.trim(), `${pathname} category entry must describe the category`);
+        assert.ok(!item.image || item.image.startsWith("https://dsmar.com/"), `${pathname} category images must use the official site`);
+      },
+    },
+    {
+      path: "/blog",
+      listedType: "Article",
+      childRoutes: articleRoutes,
+      linkPattern: /^\/(?:zh\/)?blog\/[^/]+$/,
+      childLanguage: (pathname) => pathname.startsWith("/zh/") ? "zh-CN" : "en",
+      validateItem(item, pathname) {
+        assert.ok(item.headline.trim(), `${pathname} article entry must have a headline`);
+        assert.ok(item.description.trim(), `${pathname} article entry must have a summary`);
+        assert.ok(item.datePublished, `${pathname} article entry must retain its publication date`);
+        assert.equal(item.author?.["@id"], "https://dsmar.com/#organization", `${pathname} must identify the publisher as author`);
+        assert.equal(item.publisher?.["@id"], "https://dsmar.com/#organization", `${pathname} must identify the publisher`);
+        assert.ok(item.image.startsWith("https://dsmar.com/"), `${pathname} article image must use the official site`);
+      },
+    },
+  ];
+
+  for (const collection of collections) {
+    for (const pathname of [collection.path, `/zh${collection.path}`]) {
+        const html = await readFile(htmlPathForPath(pathname), "utf8");
+        const canonical = canonicalForPath(pathname);
+        const title = decodeHtmlText(html.match(/<title>([^<]+)<\/title>/i)?.[1] ?? "");
+        const descriptionTag = html.match(/<meta\s+name="description"[^>]*>/i)?.[0] ?? "";
+        const description = decodeHtmlText(attribute(descriptionTag, "content"));
+        const page = schemasIn(html).find((schema) => schema["@type"] === "CollectionPage" && schema.url === canonical);
+        const list = page?.mainEntity;
+        const items = list?.itemListElement ?? [];
+        const expectedPaths = collection.childRoutes.map((child) => child.path.replace(/\/+$/, "") || "/");
+        const expectedLocalizedPaths = pathname.startsWith("/zh/")
+          ? expectedPaths.map((path) => `/zh${path}`)
+          : expectedPaths;
+        const listedPaths = items.map(({ item }) => new URL(item.url).pathname.replace(/\/+$/, "") || "/");
+        const linkedPaths = uniqueLinkedPaths(html, collection.linkPattern);
+
+        assert.ok(page, `${pathname} must include its CollectionPage schema`);
+        assert.equal(page.name, title, `${pathname} schema name must match the page title`);
+        assert.equal(page.description, description, `${pathname} schema description must match the meta description`);
+        assert.equal(page.inLanguage, collection.childLanguage(pathname), `${pathname} must declare its language`);
+        assert.equal(list?.["@type"], "ItemList", `${pathname} must expose an ItemList`);
+        assert.equal(list?.numberOfItems, items.length, `${pathname} item count must match its entries`);
+        assert.equal(items.length, collection.childRoutes.length, `${pathname} must enumerate every published child page`);
+        assert.deepEqual(new Set(listedPaths), new Set(expectedLocalizedPaths), `${pathname} must link to the published route set`);
+        assert.deepEqual(new Set(linkedPaths), new Set(expectedLocalizedPaths), `${pathname} structured data must match its visible links`);
+        assert.deepEqual(listedPaths, linkedPaths, `${pathname} structured data order must match the visible list order`);
+        items.forEach(({ position, item }, index) => {
+          assert.equal(position, index + 1, `${pathname} list positions must be consecutive`);
+          assert.equal(item["@type"], collection.listedType, `${pathname} must use ${collection.listedType} list items`);
+          collection.validateItem(item, pathname);
+          if (collection.listedType === "Article") {
+            assert.equal(item.inLanguage, collection.childLanguage(pathname), `${pathname} article entries must declare their language`);
+            assert.equal(item.mainEntityOfPage, item.url, `${pathname} article main entity must match its canonical URL`);
+          }
+        });
+    }
+  }
 });
 
 test("company profile distinguishes business history from legal company founding", async () => {

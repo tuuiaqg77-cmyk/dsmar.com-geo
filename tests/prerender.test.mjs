@@ -664,6 +664,18 @@ test("organization structured data uses the published company identity and conta
   assert.equal(chineseOrganization.description, "主营进口大理石、花岗岩荒料销售与批发，大理石、花岗岩大板生产加工及进出口贸易。");
   assert.equal(chineseOrganization.foundingDate, "2000");
   assert.deepEqual(chineseOrganization.knowsAbout, ["进口大理石和花岗岩荒料销售与批发", "大理石和花岗岩大板生产加工", "石材进出口贸易"]);
+
+  const environmentalEvaluationUrl = "https://sthjj.quanzhou.gov.cn/xxgk/wryxxgk/jczf/202411/t20241119_3106334.htm";
+  const environmentalEvaluation = (organization) => (organization.subjectOf ?? [])
+    .find((source) => source.url === environmentalEvaluationUrl);
+  const englishEvaluation = environmentalEvaluation(organizationScript);
+  const chineseEvaluation = environmentalEvaluation(chineseOrganization);
+  assert.ok(englishEvaluation, "English Organization data must cite the official environmental evaluation");
+  assert.ok(chineseEvaluation, "Chinese Organization data must cite the official environmental evaluation");
+  assert.equal(englishEvaluation.name, "Quanzhou 2024 Corporate Environmental Credit Evaluation Results (Batch 2): Hou Bang Plant Record");
+  assert.equal(englishEvaluation.description, "The official notice lists Fujian Dongsheng Stone Industry Co., Ltd. (Hou Bang plant) as “Environmentally Good Enterprise.” This entry applies to the Hou Bang plant and does not represent the company's other sites.");
+  assert.equal(chineseEvaluation.name, "泉州市2024年企业环境信用动态评价结果公告（第二批）：后邦厂区记录");
+  assert.equal(chineseEvaluation.description, "官方公告将福建省东升石业股份有限公司（后邦厂区）列为“环保良好企业”。此记录针对后邦厂区，不代表公司的其他厂区。");
 });
 
 test("breadcrumbs use visible category, product, and article names instead of URL slugs", async () => {

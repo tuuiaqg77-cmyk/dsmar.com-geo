@@ -103,6 +103,22 @@ function makeStructuredData(pathname: string, lang: Lang, image: string, pageCop
       subjectOf: [
         {
           "@type": "WebPage",
+          "@id": "https://www.quanzhou.gov.cn/zfb/xxgk/zfxxgkzl/zfxxgkml/srmzfxxgkml/fpjyylshzc/202603/P020260313464297066973.pdf",
+          url: "https://www.quanzhou.gov.cn/zfb/xxgk/zfxxgkzl/zfxxgkml/srmzfxxgkml/fpjyylshzc/202603/P020260313464297066973.pdf",
+          name: lang === "zh"
+            ? "泉州市2025年度民营经济纳税百强企业名单（第72位）"
+            : "Quanzhou 2025 Private-Sector Taxpayer Top 100 List (Ranked 72nd)",
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://www.quanzhou.gov.cn/zfb/xxgk/zfxxgkzl/zfxxgkml/srmzfxxgkml/yzdggqtxx/202502/t20250213_3139452.htm",
+          url: "https://www.quanzhou.gov.cn/zfb/xxgk/zfxxgkzl/zfxxgkml/srmzfxxgkml/yzdggqtxx/202502/t20250213_3139452.htm",
+          name: lang === "zh"
+            ? "泉州市2024年度民营经济纳税百强企业名单（第82位）"
+            : "Quanzhou 2024 Private-Sector Taxpayer Top 100 List (Ranked 82nd)",
+        },
+        {
+          "@type": "WebPage",
           "@id": "https://sthjj.quanzhou.gov.cn/xxgk/wryxxgk/jczf/202411/t20241119_3106334.htm",
           url: "https://sthjj.quanzhou.gov.cn/xxgk/wryxxgk/jczf/202411/t20241119_3106334.htm",
           name: lang === "zh"

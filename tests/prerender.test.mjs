@@ -184,6 +184,14 @@ test("About page citations use secure first-party history anchors and verified p
   assert.doesNotMatch(about + aboutZh, /dongshengstone\.com/i);
   assert.ok(organizations.length >= 2, "both About pages must expose Organization structured data");
   assert.ok(organizations.every((organization) => !(organization.sameAs ?? []).some((url) => /dongshengstone\.com/i.test(url))));
+  const taxpayer2025 = "https://www.quanzhou.gov.cn/zfb/xxgk/zfxxgkzl/zfxxgkml/srmzfxxgkml/fpjyylshzc/202603/P020260313464297066973.pdf";
+  const taxpayer2024 = "https://www.quanzhou.gov.cn/zfb/xxgk/zfxxgkzl/zfxxgkml/srmzfxxgkml/yzdggqtxx/202502/t20250213_3139452.htm";
+  assert.ok(organizations.every((organization) => {
+    const sources = organization.subjectOf ?? [];
+    return sources.some((source) => source.url === taxpayer2025) && sources.some((source) => source.url === taxpayer2024);
+  }), "Organization structured data must cite both verified Quanzhou taxpayer lists");
+  assert.ok(organizations.every((organization) => (organization.subjectOf ?? []).some((source) => /2025.*72|72.*2025/.test(source.name))));
+  assert.ok(organizations.every((organization) => (organization.subjectOf ?? []).some((source) => /2024.*82|82.*2024/.test(source.name))));
 });
 
 test("AI article index lists every bilingual article, summary, date, and cited source", () => {

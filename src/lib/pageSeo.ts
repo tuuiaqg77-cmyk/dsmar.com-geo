@@ -102,6 +102,7 @@ function makeStructuredData(pathname: string, lang: Lang, image: string, pageCop
       alternateName: ["东升大理石", "DONGSHENG STONE", "Fujian Dongsheng Stone Industry Co., Ltd."],
       sameAs: [
         "https://sthjj.quanzhou.gov.cn/xxgk/wryxxgk/jczf/202411/t20241119_3106334.htm",
+        "https://gxj.quanzhou.gov.cn/zwgk/tzgg/202210/t20221019_2788897.htm",
       ],
       foundingDate: "2000",
       logo: absoluteUrl("/logo-en.png"),

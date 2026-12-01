@@ -144,6 +144,9 @@ try {
     "> This bilingual index reflects products currently listed on the official website. Names and descriptions are catalog labels; they do not confirm current stock, dimensions, stone origin, finish, or price. Contact Dongsheng to confirm current availability and project requirements.",
     "> 本双语索引根据东升官网当前展示的产品整理。名称和简介仅用于识别目录品种，不代表当前库存、尺寸、石材产地、表面加工或价格；供货信息和项目要求请联系东升确认。",
     "",
+    `- English source: [Official Product Catalog](${siteUrl}/catalog/)`,
+    `- 中文来源：[东升官网产品目录](${siteUrl}/zh/catalog/)`,
+    "",
     ...catalogCategories.flatMap((category) => {
       const categoryNameEn = getCatalogTranslation("en", `catalog_category_${category.key}_name`);
       const categoryNameZh = getCatalogTranslation("zh", `catalog_category_${category.key}_name`);
@@ -229,7 +232,7 @@ try {
     "- Legal entity listed in the site's Organization data: Fujian Dongsheng Stone Industry Co., Ltd. (福建省东升石业股份有限公司).",
     `- China Unified Social Credit Code: 913500007173914836 ([Quanzhou Ecology and Environment Bureau listing](${companyIdentifierSource})).`,
     `- The stone business began in 1992; the company was established in 2000 ([Dongsheng company history timeline](${companyHistorySource})).`,
-    "- Located in Shuitou Town, Nan'an, Fujian, China.",
+    `- Located in Shuitou Town, Nan'an, Fujian, China ([official contact page](${siteUrl}/contact/)).`,
     `- Business: sales and wholesale of imported marble and granite blocks; marble and granite slab production and processing; import-export trade ([Dongsheng company profile](${companyProfileSource})).`,
     "- Catalog pages show product varieties and images; confirm current stock and project-specific supply directly with the company.",
     `- Sources: [Company profile](${siteUrl}/about/) and [Catalog](${siteUrl}/catalog/).`,
@@ -239,7 +242,7 @@ try {
     "- 官网 Organization 数据列出的企业名称：福建省东升石业股份有限公司（Fujian Dongsheng Stone Industry Co., Ltd.）。",
     `- 统一社会信用代码：913500007173914836（[泉州市生态环境局公开名单](${companyIdentifierSource})）。`,
     `- 东升石材业务始于1992年；公司成立于2000年（[东升官网发展历程](${companyHistorySourceZh})）。`,
-    "- 企业位于福建省南安市水头镇。",
+    `- 企业位于福建省南安市水头镇（[官方联系页面](${siteUrl}/zh/contact/)）。`,
     `- 业务包括进口大理石、花岗岩荒料销售与批发，大理石、花岗岩大板生产加工及进出口贸易（[东升官网公司简介](${companyProfileSourceZh})）。`,
     "- 产品目录展示品种和图片；当前库存及具体项目供货情况请向公司确认。",
     `- 信息来源：[关于东升](${siteUrl}/zh/about/)和[产品目录](${siteUrl}/zh/catalog/)。`,

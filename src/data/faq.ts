@@ -19,7 +19,26 @@ type FaqGroup = {
 
 export const faqData: FaqGroup[] = [
   { categoryKey: "faq_category_natural", items: [
-    { questionKey: "faq_natural_1_q", answerKey: "faq_natural_1_a" },
+    {
+      questionKey: "faq_natural_1_q",
+      answerKey: "faq_natural_1_a",
+      sources: [
+        {
+          name: {
+            zh: "Natural Stone Institute：大理石的形成与特性",
+            en: "Natural Stone Institute: Marble Formation and Characteristics",
+          },
+          url: "https://www.naturalstoneinstitute.org/consumers/varieties/marble/",
+        },
+        {
+          name: {
+            zh: "Natural Stone Institute：人造石材说明",
+            en: "Natural Stone Institute: Manufactured Stone Overview",
+          },
+          url: "https://www.naturalstoneinstitute.org/stoneprofessionals/technical-bulletins/techbulletin-0206/",
+        },
+      ],
+    },
     {
       questionKey: "faq_natural_2_q",
       answerKey: "faq_natural_2_a",
@@ -42,7 +61,17 @@ export const faqData: FaqGroup[] = [
         url: "https://www.naturalstoneinstitute.org/consumers/varieties/marble/",
       }],
     },
-    { questionKey: "faq_natural_4_q", answerKey: "faq_natural_4_a" },
+    {
+      questionKey: "faq_natural_4_q",
+      answerKey: "faq_natural_4_a",
+      sources: [{
+        name: {
+          zh: "Natural Stone Institute：天然石材清洁与养护",
+          en: "Natural Stone Institute: Care & Cleaning of Natural Stone",
+        },
+        url: "https://www.naturalstoneinstitute.org/consumers/care/",
+      }],
+    },
   ] },
   { categoryKey: "faq_category_luxury", items: [
     { questionKey: "faq_luxury_1_q", answerKey: "faq_luxury_1_a" },
@@ -86,7 +115,17 @@ export const faqData: FaqGroup[] = [
         url: "https://dsmar.com/contact/",
       }],
     },
-    { questionKey: "faq_quality_2_q", answerKey: "faq_quality_2_a" },
+    {
+      questionKey: "faq_quality_2_q",
+      answerKey: "faq_quality_2_a",
+      sources: [{
+        name: {
+          zh: "UseNaturalStone：如何选择石材表面处理",
+          en: "UseNaturalStone: Selecting the Ideal Stone Finish",
+        },
+        url: "https://usenaturalstone.org/selecting-the-ideal-stone-finish/",
+      }],
+    },
   ] },
   { categoryKey: "faq_category_maintenance", items: [
     {

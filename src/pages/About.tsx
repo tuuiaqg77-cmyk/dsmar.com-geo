@@ -3,13 +3,10 @@ import { optimizedImage, responsiveImage } from "@/lib/images";
 import { useLang } from "@/lib/i18n";
 
 const sources = {
-  history: "https://www.dongshengstone.com/zh/baikefzlc?categoryId=E5",
-  nantong2025: "https://www.dongshengstone.com/zh/newsshow?categoryId=D2&id=182",
   taxpayer2025: "https://www.quanzhou.gov.cn/zfb/xxgk/zfxxgkzl/zfxxgkml/srmzfxxgkml/fpjyylshzc/202603/P020260313464297066973.pdf",
   taxpayer2024: "https://www.quanzhou.gov.cn/zfb/xxgk/zfxxgkzl/zfxxgkml/srmzfxxgkml/yzdggqtxx/202502/t20250213_3139452.htm",
   industry2022: "https://gxj.quanzhou.gov.cn/zwgk/tzgg/202210/t20221019_2788897.htm",
   creditCode: "https://sthjj.quanzhou.gov.cn/xxgk/wryxxgk/jczf/202411/t20241119_3106334.htm",
-  company2020: "https://www.dongshengstone.com/zh/newsshow?categoryId=D2&id=175",
 };
 
 export default function About() {
@@ -38,7 +35,7 @@ export default function About() {
           <p>{t("about_story_p1")}</p>
           <p>{t("about_story_p2")}</p>
           <p>{t("about_story_p3")}</p>
-          <a href={sources.history} target="_blank" rel="noreferrer" className="inline-block text-[13px] text-[#e60012] underline underline-offset-4">{t("about_history_source")}</a>
+          <a href="#company-history" className="inline-block text-[13px] text-[#e60012] underline underline-offset-4">{t("about_history_source")}</a>
         </div>
         <div className="mt-7 border-l-2 border-[#e60012] pl-4">
           <p className="text-[12px] text-[#737373]">{t("about_credit_code_label")}</p>
@@ -58,7 +55,7 @@ export default function About() {
       </section>
 
       {/* 发展历程 */}
-      <section className="max-w-[1000px] mx-auto px-6 py-20">
+      <section id="company-history" className="max-w-[1000px] mx-auto px-6 py-20">
         <span className="text-[#111111] text-[11px] font-bold tracking-[0.18em] uppercase block text-center mb-2">MILESTONES</span>
         <h2 className="text-[#111111] text-[1.5rem] font-black tracking-[0.03em] text-center mb-12">{t("about_milestones_title")}</h2>
         <div className="overflow-hidden mb-10"><img src={optimizedImage("/catalog-products/dongsheng-about/page-04.jpg")} alt={t("about_milestones_title")} className="w-full h-auto object-cover" loading="lazy" decoding="async" /></div>
@@ -78,7 +75,6 @@ export default function About() {
                 <span className="text-[#e60012] text-[1.1rem] font-black tracking-[0.02em]">{item.year}</span>
                 <h3 className="text-[#111111] text-[1rem] font-bold tracking-[0.03em] mt-1">{item.title}</h3>
                 <p className="text-[#737373] text-[13px] mt-1">{item.desc}</p>
-                {item.year === "2025" && <a href={sources.nantong2025} target="_blank" rel="noreferrer" className="inline-block text-[12px] text-[#e60012] underline underline-offset-4 mt-2">{t("about_milestone_source")}</a>}
               </div>
             </div>
           ))}
@@ -112,7 +108,7 @@ export default function About() {
       </section>
 
       {/* 荣誉 */}
-      <section className="max-w-[1100px] mx-auto px-6 py-20">
+      <section id="company-honors" className="max-w-[1100px] mx-auto px-6 py-20">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
           <div>
             <span className="text-[#111111] text-[11px] font-bold tracking-[0.18em] uppercase block mb-4">HONORS</span>
@@ -122,10 +118,10 @@ export default function About() {
                 { item: t("about_honor_1"), href: sources.taxpayer2025 },
                 { item: t("about_honor_2"), href: sources.taxpayer2024 },
                 { item: t("about_honor_3"), href: sources.industry2022, source: t("about_honor_source_2022") },
-                { item: t("about_honor_4"), href: sources.company2020, source: t("about_honor_source_company") },
-                { item: t("about_honor_5"), href: sources.company2020, source: t("about_honor_source_company") },
+                { item: t("about_honor_4"), source: t("about_honor_source_company") },
+                { item: t("about_honor_5"), source: t("about_honor_source_company") },
               ].map((honor, i) => (
-                <li key={i} className="flex items-start gap-3 text-[#737373] text-[14px]"><span className="w-1.5 h-1.5 bg-[#e60012] rounded-full mt-2 shrink-0" /><span className="min-w-0">{honor.item}<a href={honor.href} target="_blank" rel="noreferrer" className="ml-2 break-words text-[12px] text-[#e60012] underline underline-offset-4">{honor.source ?? t("about_source_label")}</a></span></li>
+                <li key={i} className="flex items-start gap-3 text-[#737373] text-[14px]"><span className="w-1.5 h-1.5 bg-[#e60012] rounded-full mt-2 shrink-0" /><span className="min-w-0">{honor.item}{honor.href ? <a href={honor.href} target="_blank" rel="noreferrer" className="ml-2 break-words text-[12px] text-[#e60012] underline underline-offset-4">{honor.source ?? t("about_source_label")}</a> : honor.source && <span className="ml-2 text-[12px] text-[#737373]">{honor.source}</span>}</span></li>
               ))}
             </ul>
           </div>

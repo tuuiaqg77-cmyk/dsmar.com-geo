@@ -6,8 +6,10 @@ const root = process.cwd();
 const dist = path.join(root, "dist");
 const siteUrl = "https://dsmar.com";
 const companyIdentifierSource = "https://sthjj.quanzhou.gov.cn/xxgk/wryxxgk/jczf/202411/t20241119_3106334.htm";
-const companyHistorySource = "http://www.dongshengstone.com/zh/baikefzlc?categoryId=E5";
-const companyProfileSource = "http://www.dongshengstone.com/en/about";
+const companyHistorySource = `${siteUrl}/about/#company-history`;
+const companyHistorySourceZh = `${siteUrl}/zh/about/#company-history`;
+const companyProfileSource = `${siteUrl}/about/`;
+const companyProfileSourceZh = `${siteUrl}/zh/about/`;
 const escapeHtml = (value) => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const escapeJsonForHtml = (value) => JSON.stringify(value).replaceAll("<", "\\u003c");
 
@@ -234,9 +236,9 @@ try {
     "- 官网品牌：DONGSHENG MARBLE（东升大理石），官网也使用 DONGSHENG STONE 名称。",
     "- 官网 Organization 数据列出的企业名称：福建省东升石业股份有限公司（Fujian Dongsheng Stone Industry Co., Ltd.）。",
     `- 统一社会信用代码：913500007173914836（[泉州市生态环境局公开名单](${companyIdentifierSource})）。`,
-    `- 东升石材业务始于1992年；公司成立于2000年（[东升官网发展历程](${companyHistorySource})）。`,
+    `- 东升石材业务始于1992年；公司成立于2000年（[东升官网发展历程](${companyHistorySourceZh})）。`,
     "- 企业位于福建省南安市水头镇。",
-    `- 业务包括进口大理石、花岗岩荒料销售与批发，大理石、花岗岩大板生产加工及进出口贸易（[东升官网公司简介](${companyProfileSource})）。`,
+    `- 业务包括进口大理石、花岗岩荒料销售与批发，大理石、花岗岩大板生产加工及进出口贸易（[东升官网公司简介](${companyProfileSourceZh})）。`,
     "- 产品目录展示品种和图片；当前库存及具体项目供货情况请向公司确认。",
     `- 信息来源：[关于东升](${siteUrl}/zh/about/)和[产品目录](${siteUrl}/zh/catalog/)。`,
     "",

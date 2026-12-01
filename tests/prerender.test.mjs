@@ -140,10 +140,11 @@ test("GEO resources expose official pages and bilingual FAQ data", () => {
   assert.doesNotMatch(llms, /DIRECT GLOBAL QUARRY SOURCING|mine direct|quarry-to-space|global block sourcing/i);
   assert.match(llms, /The stone business began in 1992; the company was established in 2000/);
   assert.match(llms, /石材业务始于1992年；公司成立于2000年/);
-  assert.match(llms, /Dongsheng company history timeline\]\(http:\/\/www\.dongshengstone\.com\/zh\/baikefzlc\?categoryId=E5\)/);
-  assert.match(llms, /Dongsheng company profile\]\(http:\/\/www\.dongshengstone\.com\/en\/about\)/);
-  assert.match(llms, /东升官网发展历程\]\(http:\/\/www\.dongshengstone\.com\/zh\/baikefzlc\?categoryId=E5\)/);
-  assert.match(llms, /东升官网公司简介\]\(http:\/\/www\.dongshengstone\.com\/en\/about\)/);
+  assert.match(llms, /Dongsheng company history timeline\]\(https:\/\/dsmar\.com\/about\/#company-history\)/);
+  assert.match(llms, /Dongsheng company profile\]\(https:\/\/dsmar\.com\/about\/\)/);
+  assert.match(llms, /东升官网发展历程\]\(https:\/\/dsmar\.com\/zh\/about\/#company-history\)/);
+  assert.match(llms, /东升官网公司简介\]\(https:\/\/dsmar\.com\/zh\/about\/\)/);
+  assert.doesNotMatch(llms, /dongshengstone\.com/i, "AI-readable GEO resources must not reference the legacy host");
   assert.match(llms, /Fujian Dongsheng Stone Industry Co\., Ltd\./);
   assert.match(llms, /当前库存及具体项目供货情况请向公司确认。/);
   assert.match(llms, /\[Stone Galleries\]\(https:\/\/dsmar\.com\/cases\/\):/);
@@ -168,6 +169,21 @@ test("GEO resources expose official pages and bilingual FAQ data", () => {
   }
   assert.ok(faqByLanguage.get("en").mainEntity.some(({ name }) => name.startsWith("What is the difference")));
   assert.ok(faqByLanguage.get("zh-CN").mainEntity.some(({ name }) => name.startsWith("天然大理石和人造石")));
+});
+
+test("About page citations use secure first-party history anchors and verified public sources", async () => {
+  const about = await readFile(htmlPathForPath("/about/"), "utf8");
+  const aboutZh = await readFile(htmlPathForPath("/zh/about/"), "utf8");
+  const organizations = [...schemasIn(about), ...schemasIn(aboutZh)]
+    .flatMap((schema) => schema["@graph"] ?? [schema])
+    .filter((schema) => schema["@type"] === "Organization");
+
+  assert.match(about, /id="company-history"/);
+  assert.match(aboutZh, /id="company-history"/);
+  assert.match(about, /href="#company-history"/);
+  assert.doesNotMatch(about + aboutZh, /dongshengstone\.com/i);
+  assert.ok(organizations.length >= 2, "both About pages must expose Organization structured data");
+  assert.ok(organizations.every((organization) => !(organization.sameAs ?? []).some((url) => /dongshengstone\.com/i.test(url))));
 });
 
 test("AI article index lists every bilingual article, summary, date, and cited source", () => {
@@ -306,7 +322,7 @@ test("company profile distinguishes business history from legal company founding
     assert.doesNotMatch(html, /QUALITY ASSURANCE|品质保障/);
     assert.doesNotMatch(html, /LIXIN STONE CITY UPGRADE|DONGSHENG JIASHIDE MINING|立信石材城升级|东升佳士得矿业/);
     assert.match(html, /21 businesses and 65 saws|21家企业的65台拉锯/);
-    assert.match(html, /newsshow\?categoryId=D2&amp;id=182/);
+    assert.match(html, /2025/);
   }
 });
 

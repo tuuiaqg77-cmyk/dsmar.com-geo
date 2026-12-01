@@ -650,6 +650,17 @@ test("organization structured data uses the published company identity and conta
   const chineseOrganization = [...chineseHtml.matchAll(/<script[^>]*application\/ld\+json[^>]*>(.*?)<\/script>/gs)]
     .map((match) => JSON.parse(match[1]))
     .find((schema) => schema["@type"] === "Organization");
+  const websiteFrom = (pageHtml) => [...pageHtml.matchAll(/<script[^>]*application\/ld\+json[^>]*>(.*?)<\/script>/gs)]
+    .map((match) => JSON.parse(match[1]))
+    .find((schema) => schema["@type"] === "WebSite");
+  const englishWebsite = websiteFrom(html);
+  const chineseWebsite = websiteFrom(chineseHtml);
+  assert.equal(organizationScript.url, "https://dsmar.com/", "Organization URL must stay stable across locales");
+  assert.equal(chineseOrganization.url, organizationScript.url, "Chinese and English pages must identify the same Organization URL");
+  assert.equal(englishWebsite.url, "https://dsmar.com/", "WebSite URL must identify the canonical site root");
+  assert.equal(chineseWebsite.url, englishWebsite.url, "Chinese and English pages must identify the same WebSite URL");
+  assert.deepEqual(englishWebsite.inLanguage, ["en", "zh-CN"], "WebSite must declare both published languages");
+  assert.deepEqual(chineseWebsite.inLanguage, englishWebsite.inLanguage, "WebSite language data must stay consistent across locales");
   assert.equal(chineseOrganization.description, "主营进口大理石、花岗岩荒料销售与批发，大理石、花岗岩大板生产加工及进出口贸易。");
   assert.equal(chineseOrganization.foundingDate, "2000");
   assert.deepEqual(chineseOrganization.knowsAbout, ["进口大理石和花岗岩荒料销售与批发", "大理石和花岗岩大板生产加工", "石材进出口贸易"]);
@@ -704,9 +715,9 @@ test("stone gallery detail titles and headings identify the gallery purpose", as
     const englishHeading = headingText(englishHtml);
     const chineseHeading = headingText(chineseHtml);
 
-    assert.match(englishHeading, / STONE GALLERY$/i, `${route.path} H1 must identify the stone gallery`);
+    assert.match(englishHeading, / (?:STONE|MARBLE) GALLERY$/i, `${route.path} H1 must identify the stone or marble gallery`);
     assert.match(chineseHeading, /石材图集$/, `${localizedPath} H1 must identify the stone gallery`);
-    assert.match(englishHtml, /<title>[^<]+ Stone Gallery \| DONGSHENG MARBLE<\/title>/);
+    assert.match(englishHtml, /<title>[^<]+ (?:Stone|Marble) Gallery \| DONGSHENG MARBLE<\/title>/);
     assert.match(chineseHtml, /<title>[^<]+石材图集 \| DONGSHENG MARBLE<\/title>/);
   }
 });

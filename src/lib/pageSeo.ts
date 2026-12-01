@@ -166,7 +166,7 @@ function makeStructuredData(pathname: string, lang: Lang, image: string, pageCop
       knowsAbout: lang === "zh"
         ? ["进口大理石和花岗岩荒料销售与批发", "大理石和花岗岩大板生产加工", "石材进出口贸易"]
         : ["Imported marble and granite block sales and wholesale", "Marble and granite slab production and processing", "Natural stone import-export trade"],
-      url: pageUrl("/", lang),
+      url: absoluteUrl("/"),
       telephone: "+86 139 5994 8672",
       email: "dongshengmarble@gmail.com",
       address: {
@@ -189,8 +189,8 @@ function makeStructuredData(pathname: string, lang: Lang, image: string, pageCop
       "@type": "WebSite",
       "@id": `${siteUrl}/#website`,
       name: brand,
-      url: pageUrl("/", lang),
-      inLanguage: lang === "zh" ? "zh-CN" : "en",
+      url: absoluteUrl("/"),
+      inLanguage: ["en", "zh-CN"],
       publisher: { "@id": `${siteUrl}/#organization` },
     },
     {

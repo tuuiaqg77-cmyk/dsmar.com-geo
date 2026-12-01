@@ -65,7 +65,7 @@ const vite = await createServer({
 try {
   const { render, resolvePageSeo, localizedPath } = await vite.ssrLoadModule("/src/entry-server.tsx");
   const { prerenderRoutes } = await vite.ssrLoadModule("/src/lib/prerenderRoutes.ts");
-  const { faqData, getFaqTranslation } = await vite.ssrLoadModule("/src/data/faq.ts");
+  const { faqData, getFaqSources, getFaqTranslation } = await vite.ssrLoadModule("/src/data/faq.ts");
   const { default: catalogCategories } = await vite.ssrLoadModule("/src/data/catalog.ts");
   const { blogPosts } = await vite.ssrLoadModule("/src/content/blog-cn.ts");
   const { getTranslation } = await vite.ssrLoadModule("/src/lib/i18n.tsx");
@@ -119,16 +119,16 @@ try {
       "@id": `${url}#faq`,
       url,
       inLanguage: lang === "zh" ? "zh-CN" : "en",
-      mainEntity: faqData.flatMap(({ items }) => items.map(({ questionKey, answerKey, sources = [] }) => ({
+      mainEntity: faqData.flatMap(({ items }) => items.map((item) => ({
         "@type": "Question",
-        name: getFaqTranslation(lang, questionKey),
+        name: getFaqTranslation(lang, item.questionKey),
         acceptedAnswer: {
           "@type": "Answer",
-          text: getFaqTranslation(lang, answerKey),
-          ...(sources.length ? {
-            citation: sources.map((source) => ({
+          text: getFaqTranslation(lang, item.answerKey),
+          ...(item.sources?.length ? {
+            citation: getFaqSources(item, lang).map((source) => ({
               "@type": "CreativeWork",
-              name: source.name[lang],
+              name: source.name,
               url: source.url,
             })),
           } : {}),
@@ -241,13 +241,13 @@ try {
     ...faqData.flatMap((group) => [
       `### ${getFaqTranslation("en", group.categoryKey)}`,
       "",
-      ...group.items.flatMap(({ questionKey, answerKey, sources = [] }) => [
-        `#### ${getFaqTranslation("en", questionKey)}`,
+      ...group.items.flatMap((item) => [
+        `#### ${getFaqTranslation("en", item.questionKey)}`,
         "",
-        getFaqTranslation("en", answerKey),
-        ...(sources.length ? [
+        getFaqTranslation("en", item.answerKey),
+        ...(item.sources?.length ? [
           "",
-          `Sources: ${sources.map((source) => `[${source.name.en}](${source.url})`).join("; ")}`,
+          `Sources: ${getFaqSources(item, "en").map((source) => `[${source.name}](${source.url})`).join("; ")}`,
         ] : []),
         "",
       ]),
@@ -257,13 +257,13 @@ try {
     ...faqData.flatMap((group) => [
       `### ${getFaqTranslation("zh", group.categoryKey)}`,
       "",
-      ...group.items.flatMap(({ questionKey, answerKey, sources = [] }) => [
-        `#### ${getFaqTranslation("zh", questionKey)}`,
+      ...group.items.flatMap((item) => [
+        `#### ${getFaqTranslation("zh", item.questionKey)}`,
         "",
-        getFaqTranslation("zh", answerKey),
-        ...(sources.length ? [
+        getFaqTranslation("zh", item.answerKey),
+        ...(item.sources?.length ? [
           "",
-          `参考资料：${sources.map((source) => `[${source.name.zh}](${source.url})`).join("；")}`,
+          `参考资料：${getFaqSources(item, "zh").map((source) => `[${source.name}](${source.url})`).join("；")}`,
         ] : []),
         "",
       ]),

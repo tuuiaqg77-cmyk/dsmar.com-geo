@@ -197,6 +197,12 @@ test("GEO resources expose official pages and bilingual FAQ data", async () => {
     ["zh-CN", "酒店大堂地面适合用什么石材？", "https://www.naturalstoneinstitute.org/consumers/varieties/marble/"],
     ["en", "How should stone be selected for different areas of a villa?", "https://usenaturalstone.org/scientific-guide-shopping-stone/"],
     ["zh-CN", "别墅装修不同区域石材怎么搭配？", "https://usenaturalstone.org/scientific-guide-shopping-stone/"],
+    ["en", "What factors affect marble prices?", "https://www.naturalstoneinstitute.org/default/assets/file/powerpoint%20pdfs/nsi-supplier%20to%20buyer%20manual-ppt.pdf#page=7"],
+    ["zh-CN", "影响大理石价格的主要因素有哪些？", "https://www.naturalstoneinstitute.org/default/assets/file/powerpoint%20pdfs/nsi-supplier%20to%20buyer%20manual-ppt.pdf#page=7"],
+    ["en", "What is the process for importing stone from China?", "https://www.naturalstoneinstitute.org/default/assets/file/powerpoint%20pdfs/nsi-supplier%20to%20buyer%20manual-ppt.pdf"],
+    ["zh-CN", "从中国进口石材的流程是怎样的？", "https://www.naturalstoneinstitute.org/default/assets/file/powerpoint%20pdfs/nsi-supplier%20to%20buyer%20manual-ppt.pdf"],
+    ["en", "How can I request a quotation from Dongsheng?", "https://dsmar.com/contact/"],
+    ["zh-CN", "如何获取东升大理石的产品报价？", "https://dsmar.com/zh/contact/"],
   ];
   for (const [language, question, citationUrl] of expectedFaqCitations) {
     const item = faqByLanguage.get(language).mainEntity.find(({ name }) => name === question);
@@ -211,8 +217,11 @@ test("GEO resources expose official pages and bilingual FAQ data", async () => {
   const faqZhHtml = await readFile(htmlPathForPath("/zh/faq/"), "utf8");
   assert.match(faqHtml, /href="https:\/\/www\.naturalstoneinstitute\.org\/consumers\/varieties\/definition\/"/);
   assert.match(faqHtml, /href="https:\/\/usenaturalstone\.org\/scientific-guide-shopping-stone\/"/);
+  assert.match(faqHtml, /href="https:\/\/www\.naturalstoneinstitute\.org\/default\/assets\/file\/powerpoint%20pdfs\/nsi-supplier%20to%20buyer%20manual-ppt\.pdf#page=7"/);
   assert.match(faqZhHtml, /href="https:\/\/www\.naturalstoneinstitute\.org\/consumers\/varieties\/definition\/"/);
   assert.match(faqZhHtml, /href="https:\/\/usenaturalstone\.org\/scientific-guide-shopping-stone\/"/);
+  assert.match(faqZhHtml, /href="https:\/\/dsmar\.com\/zh\/contact\/"/);
+  assert.match(faqZhHtml, /href="https:\/\/dsmar\.com\/zh\/catalog\/"/);
 });
 
 test("About page citations use secure first-party history anchors and verified public sources", async () => {

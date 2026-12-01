@@ -1,6 +1,6 @@
 import categories from "@/data/catalog";
 import { blogPosts } from "@/content/blog-cn";
-import { faqData, getFaqTranslation } from "@/data/faq";
+import { faqData, getFaqSources, getFaqTranslation } from "@/data/faq";
 import { getProjectCase, projectCases } from "@/data/projectCases";
 import type { ProjectCase } from "@/data/projectCases";
 import { getTranslation } from "@/lib/i18n";
@@ -441,9 +441,9 @@ function makeStructuredData(pathname: string, lang: Lang, image: string, pageCop
           "@type": "Answer",
           text: getFaqTranslation(lang, item.answerKey),
           ...(item.sources?.length ? {
-            citation: item.sources.map((source) => ({
+            citation: getFaqSources(item, lang).map((source) => ({
               "@type": "CreativeWork",
-              name: source.name[lang],
+              name: source.name,
               url: source.url,
             })),
           } : {}),

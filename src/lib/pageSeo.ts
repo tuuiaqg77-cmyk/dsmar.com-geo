@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 6746)
+Total output lines: 564
+
 import categories from "@/data/catalog";
 import { blogPosts } from "@/content/blog-cn";
 import { faqData, getFaqTranslation } from "@/data/faq";
@@ -166,7 +169,7 @@ function makeStructuredData(pathname: string, lang: Lang, image: string, pageCop
       knowsAbout: lang === "zh"
         ? ["进口大理石和花岗岩荒料销售与批发", "大理石和花岗岩大板生产加工", "石材进出口贸易"]
         : ["Imported marble and granite block sales and wholesale", "Marble and granite slab production and processing", "Natural stone import-export trade"],
-      url: pageUrl("/", lang),
+      url: absoluteUrl("/"),
       telephone: "+86 139 5994 8672",
       email: "dongshengmarble@gmail.com",
       address: {
@@ -189,8 +192,8 @@ function makeStructuredData(pathname: string, lang: Lang, image: string, pageCop
       "@type": "WebSite",
       "@id": `${siteUrl}/#website`,
       name: brand,
-      url: pageUrl("/", lang),
-      inLanguage: lang === "zh" ? "zh-CN" : "en",
+      url: absoluteUrl("/"),
+      inLanguage: ["en", "zh-CN"],
       publisher: { "@id": `${siteUrl}/#organization` },
     },
     {
@@ -212,193 +215,7 @@ function makeStructuredData(pathname: string, lang: Lang, image: string, pageCop
       ...segments.map((segment, index) => ({
         "@type": "ListItem",
         position: index + 2,
-        name: breadcrumbLabel(segment, lang, segments.slice(0, index)),
-        item: pageUrl(`/${segments.slice(0, index + 1).join("/")}`, lang),
-      })),
-    ],
-  });
-
-  if (pathname === "/catalog") {
-    schemas.push({
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      "@id": `${canonical}#collection`,
-      name: pageCopy.title,
-      description: pageCopy.description,
-      url: canonical,
-      inLanguage: lang === "zh" ? "zh-CN" : "en",
-      isPartOf: { "@id": `${siteUrl}/#website` },
-      mainEntity: {
-        "@type": "ItemList",
-        "@id": `${canonical}#item-list`,
-        numberOfItems: categories.length,
-        itemListElement: categories.map((category, index) => ({
-          "@type": "ListItem",
-          position: index + 1,
-          item: {
-            "@type": "CollectionPage",
-            name: getTranslation(lang, `catalog_category_${category.key}_name`),
-            description: getTranslation(lang, `catalog_category_${category.key}_desc`),
-            ...(category.heroImg ? { image: absoluteUrl(category.heroImg) } : {}),
-            url: pageUrl(`/catalog/${category.key}`, lang),
-          },
-        })),
-      },
-    });
-  }
-
-  if (pathname === "/blog") {
-    schemas.push({
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      "@id": `${canonical}#collection`,
-      name: pageCopy.title,
-      description: pageCopy.description,
-      url: canonical,
-      inLanguage: lang === "zh" ? "zh-CN" : "en",
-      isPartOf: { "@id": `${siteUrl}/#website` },
-      mainEntity: {
-        "@type": "ItemList",
-        "@id": `${canonical}#item-list`,
-        numberOfItems: blogPosts.length,
-        itemListElement: blogPosts.map((post, index) => {
-          const articleUrl = pageUrl(`/blog/${post.slug}`, lang);
-          return {
-            "@type": "ListItem",
-            position: index + 1,
-            item: {
-              "@type": "Article",
-              headline: post.title[lang],
-              description: post.summary[lang],
-              image: absoluteUrl(post.image),
-              datePublished: post.date,
-              ...(post.updatedAt ? { dateModified: post.updatedAt } : {}),
-              ...(post.sources?.length ? { citation: post.sources.map((source) => source.url) } : {}),
-              articleSection: post.category[lang],
-              author: { "@id": `${siteUrl}/#organization` },
-              publisher: { "@id": `${siteUrl}/#organization` },
-              inLanguage: lang === "zh" ? "zh-CN" : "en",
-              url: articleUrl,
-              mainEntityOfPage: articleUrl,
-            },
-          };
-        }),
-      },
-    });
-  }
-
-  const categoryMatch = pathname.match(/^\/catalog\/([^/]+)$/);
-  if (categoryMatch) {
-    const category = categories.find((item) => item.key === categoryMatch[1]);
-    if (category) {
-      const categoryName = getTranslation(lang, `catalog_category_${category.key}_name`);
-      schemas.push({
-        "@context": "https://schema.org",
-        "@type": "CollectionPage",
-        name: categoryName,
-        description: getTranslation(lang, `catalog_category_${category.key}_desc`),
-        url: canonical,
-        mainEntity: {
-          "@type": "ItemList",
-          numberOfItems: category.products.length,
-          itemListElement: category.products.map((product, index) => ({
-            "@type": "ListItem",
-            position: index + 1,
-            item: {
-              "@type": "Product",
-              name: getTranslation(lang, `catalog_product_${product.id}_name`),
-              description: getTranslation(lang, `catalog_product_${product.id}_tagline`),
-              category: categoryName,
-              image: [...new Set([product.cover, ...(product.images ?? [])])]
-                .slice(0, 4)
-                .map(absoluteUrl),
-              productID: product.id,
-              url: pageUrl(`/catalog/${category.key}/${product.id}`, lang),
-              brand: { "@type": "Brand", "@id": `${siteUrl}/#brand`, name: brand },
-            },
-          })),
-        },
-      });
-    }
-  }
-
-  if (pathname === "/cases") {
-    schemas.push({
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      name: lang === "zh" ? "东升大理石石材图集" : "Dongsheng Marble Stone Galleries",
-      description: pageCopy.description,
-      url: canonical,
-      mainEntity: {
-        "@type": "ItemList",
-        numberOfItems: projectCases.length,
-        itemListElement: projectCases.map((projectCase, index) => ({
-          "@type": "ListItem",
-          position: index + 1,
-          item: {
-            "@type": "ImageObject",
-            name: lang === "zh" ? projectCase.name : projectCase.en,
-            contentUrl: absoluteUrl(projectCase.cover),
-            url: pageUrl(`/cases/${projectCase.slug}`, lang),
-          },
-        })),
-      },
-    });
-  }
-
-  const caseMatch = pathname.match(/^\/cases\/([^/]+)$/);
-  if (caseMatch) {
-    const projectCase = getProjectCase(caseMatch[1]);
-    if (projectCase) {
-      const caseTitle = lang === "zh" ? projectCase.name : projectCase.en;
-      schemas.push({
-        "@context": "https://schema.org",
-        "@type": "ImageGallery",
-        "@id": `${canonical}#gallery`,
-        name: projectCaseGalleryLabel(projectCase, lang),
-        description: describeProjectCase(projectCase, lang),
-        url: canonical,
-        inLanguage: lang === "zh" ? "zh-CN" : "en",
-        primaryImageOfPage: {
-          "@type": "ImageObject",
-          contentUrl: absoluteUrl(projectCase.cover),
-          caption: caseTitle,
-        },
-        mainEntity: {
-          "@type": "ItemList",
-          numberOfItems: projectCase.images.length,
-          itemListElement: projectCase.images.map((image, index) => ({
-            "@type": "ListItem",
-            position: index + 1,
-            item: {
-              "@type": "ImageObject",
-              name: lang === "zh" ? `${caseTitle}图集图片 ${index + 1}` : `${caseTitle} gallery image ${index + 1}`,
-              contentUrl: absoluteUrl(image),
-            },
-          })),
-        },
-      });
-    }
-  }
-
-  const productMatch = pathname.match(/^\/catalog\/([^/]+)\/([^/]+)$/);
-  if (productMatch) {
-    const category = categories.find((item) => item.key === productMatch[1]);
-    const product = category?.products.find((item) => item.id === productMatch[2]);
-    if (category && product) {
-      const productImages = [...new Set([product.cover, ...(product.images ?? [])])]
-        .slice(0, 4)
-        .map(absoluteUrl);
-      schemas.push({
-        "@context": "https://schema.org",
-        "@type": "Product",
-        name: getTranslation(lang, `catalog_product_${product.id}_name`),
-        description: getTranslation(lang, `catalog_product_${product.id}_tagline`),
-        category: getTranslation(lang, `catalog_category_${category.key}_name`),
-        image: productImages,
-        productID: product.id,
-        url: canonical,
-        brand: { "@type": "Brand", "@id": `${siteUrl}/#brand`, name: brand },
+        name: breadcru…1746 tokens truncated…id": `${siteUrl}/#brand`, name: brand },
       });
     }
   }

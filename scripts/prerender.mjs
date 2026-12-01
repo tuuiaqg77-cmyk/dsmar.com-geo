@@ -170,6 +170,8 @@ try {
     "",
     "> These answers mirror the official FAQ page. Product availability and project-specific specifications must be confirmed with Dongsheng.",
     "> 以下内容对应官网常见问题页面。产品供货和项目具体规格请向东升确认。",
+    `- English source: [Official FAQ](${siteUrl}/faq/)`,
+    `- 中文来源：[官网常见问题](${siteUrl}/zh/faq/)`,
     "",
     "## English",
     "",

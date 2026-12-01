@@ -146,8 +146,11 @@ function makeStructuredData(pathname: string, lang: Lang, image: string, pageCop
           "@id": "https://sthjj.quanzhou.gov.cn/xxgk/wryxxgk/jczf/202411/t20241119_3106334.htm",
           url: "https://sthjj.quanzhou.gov.cn/xxgk/wryxxgk/jczf/202411/t20241119_3106334.htm",
           name: lang === "zh"
-            ? "泉州市2024年企业环境信用动态评价结果公告（第二批）"
-            : "Quanzhou 2024 Corporate Environmental Credit Evaluation Results (Batch 2)",
+            ? "泉州市2024年企业环境信用动态评价结果公告（第二批）：后邦厂区记录"
+            : "Quanzhou 2024 Corporate Environmental Credit Evaluation Results (Batch 2): Hou Bang Plant Record",
+          description: lang === "zh"
+            ? "官方公告将福建省东升石业股份有限公司（后邦厂区）列为“环保良好企业”。此记录针对后邦厂区，不代表公司的其他厂区。"
+            : "The official notice lists Fujian Dongsheng Stone Industry Co., Ltd. (Hou Bang plant) as “Environmentally Good Enterprise.” This entry applies to the Hou Bang plant and does not represent the company's other sites.",
         },
         {
           "@type": "WebPage",

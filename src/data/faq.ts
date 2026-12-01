@@ -20,7 +20,17 @@ type FaqGroup = {
 export const faqData: FaqGroup[] = [
   { categoryKey: "faq_category_natural", items: [
     { questionKey: "faq_natural_1_q", answerKey: "faq_natural_1_a" },
-    { questionKey: "faq_natural_2_q", answerKey: "faq_natural_2_a" },
+    {
+      questionKey: "faq_natural_2_q",
+      answerKey: "faq_natural_2_a",
+      sources: [{
+        name: {
+          zh: "东升官网联系页面：提交产品与项目需求",
+          en: "Dongsheng Contact Page: Product and Project Inquiries",
+        },
+        url: "https://dsmar.com/contact/",
+      }],
+    },
     {
       questionKey: "faq_natural_3_q",
       answerKey: "faq_natural_3_a",
@@ -37,10 +47,30 @@ export const faqData: FaqGroup[] = [
   { categoryKey: "faq_category_luxury", items: [
     { questionKey: "faq_luxury_1_q", answerKey: "faq_luxury_1_a" },
     { questionKey: "faq_luxury_2_q", answerKey: "faq_luxury_2_a" },
-    { questionKey: "faq_luxury_3_q", answerKey: "faq_luxury_3_a" },
+    {
+      questionKey: "faq_luxury_3_q",
+      answerKey: "faq_luxury_3_a",
+      sources: [{
+        name: {
+          zh: "东升官网产品目录",
+          en: "Dongsheng Official Product Catalog",
+        },
+        url: "https://dsmar.com/catalog/",
+      }],
+    },
   ] },
   { categoryKey: "faq_category_pricing", items: [
-    { questionKey: "faq_pricing_1_q", answerKey: "faq_pricing_1_a" },
+    {
+      questionKey: "faq_pricing_1_q",
+      answerKey: "faq_pricing_1_a",
+      sources: [{
+        name: {
+          zh: "东升官网联系页面：提交询价",
+          en: "Dongsheng Contact Page: Submit a Quotation Request",
+        },
+        url: "https://dsmar.com/contact/",
+      }],
+    },
     { questionKey: "faq_pricing_2_q", answerKey: "faq_pricing_2_a" },
     { questionKey: "faq_pricing_3_q", answerKey: "faq_pricing_3_a" },
   ] },
@@ -63,10 +93,50 @@ export const faqData: FaqGroup[] = [
     { questionKey: "faq_maintenance_2_q", answerKey: "faq_maintenance_2_a" },
   ] },
   { categoryKey: "faq_category_dongsheng", items: [
-    { questionKey: "faq_dongsheng_1_q", answerKey: "faq_dongsheng_1_a" },
-    { questionKey: "faq_dongsheng_2_q", answerKey: "faq_dongsheng_2_a" },
-    { questionKey: "faq_dongsheng_3_q", answerKey: "faq_dongsheng_3_a" },
-    { questionKey: "faq_dongsheng_4_q", answerKey: "faq_dongsheng_4_a" },
+    {
+      questionKey: "faq_dongsheng_1_q",
+      answerKey: "faq_dongsheng_1_a",
+      sources: [{
+        name: {
+          zh: "东升官网联系页面：办公地址与工厂信息",
+          en: "Dongsheng Contact Page: Office and Factory Information",
+        },
+        url: "https://dsmar.com/contact/",
+      }],
+    },
+    {
+      questionKey: "faq_dongsheng_2_q",
+      answerKey: "faq_dongsheng_2_a",
+      sources: [{
+        name: {
+          zh: "东升官网联系页面：提交海外采购需求",
+          en: "Dongsheng Contact Page: Submit an International Inquiry",
+        },
+        url: "https://dsmar.com/contact/",
+      }],
+    },
+    {
+      questionKey: "faq_dongsheng_3_q",
+      answerKey: "faq_dongsheng_3_a",
+      sources: [{
+        name: {
+          zh: "东升官网产品目录",
+          en: "Dongsheng Official Product Catalog",
+        },
+        url: "https://dsmar.com/catalog/",
+      }],
+    },
+    {
+      questionKey: "faq_dongsheng_4_q",
+      answerKey: "faq_dongsheng_4_a",
+      sources: [{
+        name: {
+          zh: "东升官网机器可读产品目录数据",
+          en: "Dongsheng Machine-Readable Product Catalog",
+        },
+        url: "https://dsmar.com/ai/catalog.json",
+      }],
+    },
   ] },
   { categoryKey: "faq_category_comparison", items: [
     {

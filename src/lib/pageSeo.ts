@@ -39,19 +39,28 @@ function findCatalogProduct(projectCase: ProjectCase) {
   return undefined;
 }
 
+export function projectCaseGalleryLabel(projectCase: ProjectCase, lang: Lang) {
+  if (lang === "zh") return `${projectCase.name}石材图集`;
+
+  const caseName = projectCase.en;
+  const suffix = /\b(?:stone|marble)$/i.test(caseName) ? " Gallery" : " Stone Gallery";
+  return `${caseName}${suffix}`;
+}
+
 export function describeProjectCase(projectCase: ProjectCase, lang: Lang) {
   const caseTitle = lang === "zh" ? projectCase.name : projectCase.en;
   const imageCount = projectCase.images.length;
   const catalogMatch = findCatalogProduct(projectCase);
+  const galleryLabel = projectCaseGalleryLabel(projectCase, "en").toLowerCase();
   if (catalogMatch) {
     const tagline = getTranslation(lang, `catalog_product_${catalogMatch.product.id}_tagline`);
     return lang === "zh"
       ? `东升大理石「${caseTitle}」图集收录 ${imageCount} 张图片。${tagline} 可在下方浏览完整图集。`
-      : `Browse Dongsheng Marble's ${caseTitle} stone gallery with ${imageCount} images. ${tagline} View the full gallery below.`;
+      : `Browse Dongsheng Marble's ${galleryLabel} with ${imageCount} images. ${tagline} View the full gallery below.`;
   }
   return lang === "zh"
     ? `东升大理石「${caseTitle}」图集收录 ${imageCount} 张图片，可逐张查看官网发布的图集内容。`
-    : `Browse Dongsheng Marble's ${caseTitle} stone gallery, with ${imageCount} published images available to view individually.`;
+    : `Browse Dongsheng Marble's ${galleryLabel}, with ${imageCount} published images available to view individually.`;
 }
 
 export function describeProjectGalleryIndex(lang: Lang) {
@@ -346,7 +355,7 @@ function makeStructuredData(pathname: string, lang: Lang, image: string, pageCop
         "@context": "https://schema.org",
         "@type": "ImageGallery",
         "@id": `${canonical}#gallery`,
-        name: lang === "zh" ? `${caseTitle}石材图集` : `${caseTitle} Stone Gallery`,
+        name: projectCaseGalleryLabel(projectCase, lang),
         description: describeProjectCase(projectCase, lang),
         url: canonical,
         inLanguage: lang === "zh" ? "zh-CN" : "en",
@@ -524,7 +533,8 @@ export function resolvePageSeo(inputPath: string, lang: Lang = "en"): PageSeo {
   } else if (pathname.startsWith("/cases/")) {
     const projectCase = getProjectCase(pathname.slice("/cases/".length));
     const caseTitle = projectCase ? (lang === "zh" ? projectCase.name : projectCase.en) : (lang === "zh" ? "石材图集" : "Stone Gallery");
-    title = lang === "zh" ? `${caseTitle}石材图集 | ${brand}` : `${caseTitle} Stone Gallery | ${brand}`;
+    const galleryLabel = projectCase ? projectCaseGalleryLabel(projectCase, lang) : caseTitle;
+    title = `${galleryLabel} | ${brand}`;
     description = projectCase
       ? describeProjectCase(projectCase, lang)
       : (lang === "zh" ? `东升大理石官网展示的${caseTitle}石材图片。` : `Stone images for ${caseTitle} displayed on the Dongsheng Marble website.`);

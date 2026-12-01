@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getProjectCase } from "@/data/projectCases";
 import { useLang } from "@/lib/i18n";
-import { describeProjectCase } from "@/lib/pageSeo";
+import { describeProjectCase, projectCaseGalleryLabel } from "@/lib/pageSeo";
 
 export default function ProjectCaseDetail() {
   const { lang } = useLang();
@@ -46,8 +46,8 @@ export default function ProjectCaseDetail() {
     );
   }
 
-  const title = lang === "zh" ? projectCase.name : projectCase.en.toUpperCase();
-  const galleryHeading = lang === "zh" ? `${title}石材图集` : `${title} STONE GALLERY`;
+  const title = lang === "zh" ? projectCase.name : projectCase.en;
+  const galleryHeading = projectCaseGalleryLabel(projectCase, lang);
   const description = describeProjectCase(projectCase, lang);
   return (
     <div className="bg-white">
@@ -57,7 +57,7 @@ export default function ProjectCaseDetail() {
         <div className="absolute inset-0 flex items-center justify-center px-6 text-center">
           <div>
             <p className="text-white/85 text-[12px] font-bold tracking-[0.12em] uppercase">{lang === "zh" ? "石材系列" : "Stone collection"}</p>
-            <h1 className="mt-3 text-white text-[clamp(2rem,5vw,3.5rem)] font-black">{galleryHeading}</h1>
+            <h1 className="mt-3 text-white text-[clamp(2rem,5vw,3.5rem)] font-black">{lang === "zh" ? galleryHeading : galleryHeading.toUpperCase()}</h1>
           </div>
         </div>
       </section>

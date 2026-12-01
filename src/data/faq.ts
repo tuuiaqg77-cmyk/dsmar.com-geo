@@ -4,6 +4,7 @@ import { getTranslation, type Lang } from "@/lib/i18n";
 export type FaqSource = {
   name: Record<Lang, string>;
   url: string;
+  localizedUrl?: Partial<Record<Lang, string>>;
 };
 
 export type FaqItem = {
@@ -48,6 +49,7 @@ export const faqData: FaqGroup[] = [
           en: "Dongsheng Contact Page: Product and Project Inquiries",
         },
         url: "https://dsmar.com/contact/",
+        localizedUrl: { zh: "https://dsmar.com/zh/contact/" },
       }],
     },
     {
@@ -95,6 +97,7 @@ export const faqData: FaqGroup[] = [
           en: "Dongsheng Official Product Catalog",
         },
         url: "https://dsmar.com/catalog/",
+        localizedUrl: { zh: "https://dsmar.com/zh/catalog/" },
       }],
     },
   ] },
@@ -110,7 +113,17 @@ export const faqData: FaqGroup[] = [
         url: "https://dsmar.com/contact/",
       }],
     },
-    { questionKey: "faq_pricing_2_q", answerKey: "faq_pricing_2_a" },
+    {
+      questionKey: "faq_pricing_2_q",
+      answerKey: "faq_pricing_2_a",
+      sources: [{
+        name: {
+          zh: "Natural Stone Institute：石材询价与采购清单",
+          en: "Natural Stone Institute: Stone Quotation and Purchasing Checklist",
+        },
+        url: "https://www.naturalstoneinstitute.org/default/assets/file/powerpoint%20pdfs/nsi-supplier%20to%20buyer%20manual-ppt.pdf#page=7",
+      }],
+    },
     { questionKey: "faq_pricing_3_q", answerKey: "faq_pricing_3_a" },
   ] },
   { categoryKey: "faq_category_quality", items: [
@@ -255,7 +268,17 @@ export const faqData: FaqGroup[] = [
     },
   ] },
   { categoryKey: "faq_category_export", items: [
-    { questionKey: "faq_export_1_q", answerKey: "faq_export_1_a" },
+    {
+      questionKey: "faq_export_1_q",
+      answerKey: "faq_export_1_a",
+      sources: [{
+        name: {
+          zh: "Natural Stone Institute：石材国际采购、报价与订单清单",
+          en: "Natural Stone Institute: International Stone Sourcing, Quotation, and Order Checklist",
+        },
+        url: "https://www.naturalstoneinstitute.org/default/assets/file/powerpoint%20pdfs/nsi-supplier%20to%20buyer%20manual-ppt.pdf",
+      }],
+    },
     {
       questionKey: "faq_export_2_q",
       answerKey: "faq_export_2_a",
@@ -275,5 +298,12 @@ export function getFaqTranslation(lang: Lang, key: string) {
 }
 
 export function getFaqSources(item: FaqItem, lang: Lang) {
-  return item.sources?.map((source) => ({ name: source.name[lang], url: source.url })) ?? [];
+  return item.sources?.map((source) => ({
+    name: source.name[lang],
+    url: source.localizedUrl?.[lang] ?? (
+      lang === "zh" && /^https:\/\/dsmar\.com\/(contact|catalog)\//.test(source.url)
+        ? source.url.replace("https://dsmar.com/", "https://dsmar.com/zh/")
+        : source.url
+    ),
+  })) ?? [];
 }

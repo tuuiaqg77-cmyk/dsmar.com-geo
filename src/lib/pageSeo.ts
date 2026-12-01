@@ -100,9 +100,23 @@ function makeStructuredData(pathname: string, lang: Lang, image: string, pageCop
         value: "913500007173914836",
       },
       alternateName: ["东升大理石", "DONGSHENG STONE", "Fujian Dongsheng Stone Industry Co., Ltd."],
-      sameAs: [
-        "https://sthjj.quanzhou.gov.cn/xxgk/wryxxgk/jczf/202411/t20241119_3106334.htm",
-        "https://gxj.quanzhou.gov.cn/zwgk/tzgg/202210/t20221019_2788897.htm",
+      subjectOf: [
+        {
+          "@type": "WebPage",
+          "@id": "https://sthjj.quanzhou.gov.cn/xxgk/wryxxgk/jczf/202411/t20241119_3106334.htm",
+          url: "https://sthjj.quanzhou.gov.cn/xxgk/wryxxgk/jczf/202411/t20241119_3106334.htm",
+          name: lang === "zh"
+            ? "泉州市2024年企业环境信用动态评价结果公告（第二批）"
+            : "Quanzhou 2024 Corporate Environmental Credit Evaluation Results (Batch 2)",
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://gxj.quanzhou.gov.cn/zwgk/tzgg/202210/t20221019_2788897.htm",
+          url: "https://gxj.quanzhou.gov.cn/zwgk/tzgg/202210/t20221019_2788897.htm",
+          name: lang === "zh"
+            ? "泉州市2022年市级工业龙头企业名单"
+            : "Quanzhou 2022 Municipal Industrial Leader Enterprises List",
+        },
       ],
       foundingDate: "2000",
       logo: absoluteUrl("/logo-en.png"),

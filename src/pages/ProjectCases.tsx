@@ -1,10 +1,12 @@
 import { Link } from "react-router-dom";
 import { projectCases } from "@/data/projectCases";
+import { describeProjectGalleryIndex } from "@/lib/pageSeo";
 import { useLang } from "@/lib/i18n";
 
 export default function ProjectCases() {
   const { lang } = useLang();
   const isChinese = lang === "zh";
+  const galleryDescription = describeProjectGalleryIndex(lang);
 
   return (
     <main className="bg-white">
@@ -14,7 +16,7 @@ export default function ProjectCases() {
           {isChinese ? "石材图集" : "Stone Galleries"}
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-white/70">
-          {isChinese ? "按石材品种浏览东升大理石官网展示的图片，了解天然大理石的纹理与色彩。" : "Browse Dongsheng Marble image galleries by stone variety."}
+          {galleryDescription}
         </p>
       </header>
 

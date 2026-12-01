@@ -264,6 +264,7 @@ function makeStructuredData(pathname: string, lang: Lang, image: string, pageCop
               image: [...new Set([product.cover, ...(product.images ?? [])])]
                 .slice(0, 4)
                 .map(absoluteUrl),
+              productID: product.id,
               url: pageUrl(`/catalog/${category.key}/${product.id}`, lang),
               brand: { "@id": `${siteUrl}/#organization` },
             },
@@ -347,6 +348,7 @@ function makeStructuredData(pathname: string, lang: Lang, image: string, pageCop
         description: getTranslation(lang, `catalog_product_${product.id}_tagline`),
         category: getTranslation(lang, `catalog_category_${category.key}_name`),
         image: productImages,
+        productID: product.id,
         url: canonical,
         brand: { "@id": `${siteUrl}/#organization` },
       });

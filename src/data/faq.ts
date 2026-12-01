@@ -74,7 +74,17 @@ export const faqData: FaqGroup[] = [
     },
   ] },
   { categoryKey: "faq_category_luxury", items: [
-    { questionKey: "faq_luxury_1_q", answerKey: "faq_luxury_1_a" },
+    {
+      questionKey: "faq_luxury_1_q",
+      answerKey: "faq_luxury_1_a",
+      sources: [{
+        name: {
+          zh: "Natural Stone Institute：科学岩石分类与商业分类",
+          en: "Natural Stone Institute: Scientific and Commercial Stone Definitions",
+        },
+        url: "https://www.naturalstoneinstitute.org/consumers/varieties/definition/",
+      }],
+    },
     { questionKey: "faq_luxury_2_q", answerKey: "faq_luxury_2_a" },
     {
       questionKey: "faq_luxury_3_q",
@@ -139,7 +149,17 @@ export const faqData: FaqGroup[] = [
         url: "https://www.naturalstoneinstitute.org/consumers/care/",
       }],
     },
-    { questionKey: "faq_maintenance_2_q", answerKey: "faq_maintenance_2_a" },
+    {
+      questionKey: "faq_maintenance_2_q",
+      answerKey: "faq_maintenance_2_a",
+      sources: [{
+        name: {
+          zh: "UseNaturalStone：天然石材购买科学指南（裂隙与裂缝）",
+          en: "UseNaturalStone: A Scientific Guide to Shopping for Natural Stone",
+        },
+        url: "https://usenaturalstone.org/scientific-guide-shopping-stone/",
+      }],
+    },
   ] },
   { categoryKey: "faq_category_dongsheng", items: [
     {
@@ -202,8 +222,37 @@ export const faqData: FaqGroup[] = [
     { questionKey: "faq_comparison_2_q", answerKey: "faq_comparison_2_a" },
   ] },
   { categoryKey: "faq_category_application", items: [
-    { questionKey: "faq_application_1_q", answerKey: "faq_application_1_a" },
-    { questionKey: "faq_application_2_q", answerKey: "faq_application_2_a" },
+    {
+      questionKey: "faq_application_1_q",
+      answerKey: "faq_application_1_a",
+      sources: [
+        {
+          name: {
+            zh: "Natural Stone Institute：大理石的用途与特性",
+            en: "Natural Stone Institute: Marble Applications and Characteristics",
+          },
+          url: "https://www.naturalstoneinstitute.org/consumers/varieties/marble/",
+        },
+        {
+          name: {
+            zh: "UseNaturalStone：按用途评估天然石材",
+            en: "UseNaturalStone: Match Stone Properties to Its Purpose",
+          },
+          url: "https://usenaturalstone.org/scientific-guide-shopping-stone/",
+        },
+      ],
+    },
+    {
+      questionKey: "faq_application_2_q",
+      answerKey: "faq_application_2_a",
+      sources: [{
+        name: {
+          zh: "UseNaturalStone：按用途评估天然石材",
+          en: "UseNaturalStone: Match Stone Properties to Its Purpose",
+        },
+        url: "https://usenaturalstone.org/scientific-guide-shopping-stone/",
+      }],
+    },
   ] },
   { categoryKey: "faq_category_export", items: [
     { questionKey: "faq_export_1_q", answerKey: "faq_export_1_a" },

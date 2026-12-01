@@ -149,7 +149,7 @@ test("sitemap contains exactly the indexable prerendered routes and no unverifie
   assert.match(sitemap, /hreflang="x-default"/);
 });
 
-test("GEO resources expose official pages and bilingual FAQ data", () => {
+test("GEO resources expose official pages and bilingual FAQ data", async () => {
   assert.match(llms, /^# DONGSHENG MARBLE/m);
   assert.match(llms, /Sales and wholesale of imported marble and granite blocks, slab production and processing, and import-export trade\./);
   assert.doesNotMatch(llms, /DIRECT GLOBAL QUARRY SOURCING|mine direct|quarry-to-space|global block sourcing/i);
@@ -187,6 +187,32 @@ test("GEO resources expose official pages and bilingual FAQ data", () => {
   }
   assert.ok(faqByLanguage.get("en").mainEntity.some(({ name }) => name.startsWith("What is the difference")));
   assert.ok(faqByLanguage.get("zh-CN").mainEntity.some(({ name }) => name.startsWith("天然大理石和人造石")));
+
+  const expectedFaqCitations = [
+    ["en", "What is luxury stone, and how is it different from ordinary marble?", "https://www.naturalstoneinstitute.org/consumers/varieties/definition/"],
+    ["zh-CN", "什么是奢石？和普通大理石有什么区别？", "https://www.naturalstoneinstitute.org/consumers/varieties/definition/"],
+    ["en", "Are natural fissures in marble considered defects?", "https://usenaturalstone.org/scientific-guide-shopping-stone/"],
+    ["zh-CN", "大理石表面的天然裂纹是质量问题吗？", "https://usenaturalstone.org/scientific-guide-shopping-stone/"],
+    ["en", "Which stone is suitable for hotel lobby flooring?", "https://www.naturalstoneinstitute.org/consumers/varieties/marble/"],
+    ["zh-CN", "酒店大堂地面适合用什么石材？", "https://www.naturalstoneinstitute.org/consumers/varieties/marble/"],
+    ["en", "How should stone be selected for different areas of a villa?", "https://usenaturalstone.org/scientific-guide-shopping-stone/"],
+    ["zh-CN", "别墅装修不同区域石材怎么搭配？", "https://usenaturalstone.org/scientific-guide-shopping-stone/"],
+  ];
+  for (const [language, question, citationUrl] of expectedFaqCitations) {
+    const item = faqByLanguage.get(language).mainEntity.find(({ name }) => name === question);
+    assert.ok(item, `${language} FAQ must include ${question}`);
+    assert.ok(
+      item.acceptedAnswer.citation?.some(({ url }) => url === citationUrl),
+      `${language} FAQ must expose a relevant citation for ${question}`,
+    );
+  }
+
+  const faqHtml = await readFile(htmlPathForPath("/faq/"), "utf8");
+  const faqZhHtml = await readFile(htmlPathForPath("/zh/faq/"), "utf8");
+  assert.match(faqHtml, /href="https:\/\/www\.naturalstoneinstitute\.org\/consumers\/varieties\/definition\/"/);
+  assert.match(faqHtml, /href="https:\/\/usenaturalstone\.org\/scientific-guide-shopping-stone\/"/);
+  assert.match(faqZhHtml, /href="https:\/\/www\.naturalstoneinstitute\.org\/consumers\/varieties\/definition\/"/);
+  assert.match(faqZhHtml, /href="https:\/\/usenaturalstone\.org\/scientific-guide-shopping-stone\/"/);
 });
 
 test("About page citations use secure first-party history anchors and verified public sources", async () => {

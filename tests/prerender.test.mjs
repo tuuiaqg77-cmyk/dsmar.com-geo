@@ -138,8 +138,12 @@ test("GEO resources expose official pages and bilingual FAQ data", () => {
   assert.match(llms, /^# DONGSHENG MARBLE/m);
   assert.match(llms, /Sales and wholesale of imported marble and granite blocks, slab production and processing, and import-export trade\./);
   assert.doesNotMatch(llms, /DIRECT GLOBAL QUARRY SOURCING|mine direct|quarry-to-space|global block sourcing/i);
-  assert.match(llms, /The stone business began in 1992; the company was established in 2000\./);
-  assert.match(llms, /石材业务始于1992年；公司成立于2000年。/);
+  assert.match(llms, /The stone business began in 1992; the company was established in 2000/);
+  assert.match(llms, /石材业务始于1992年；公司成立于2000年/);
+  assert.match(llms, /Dongsheng company history timeline\]\(http:\/\/www\.dongshengstone\.com\/zh\/baikefzlc\?categoryId=E5\)/);
+  assert.match(llms, /Dongsheng company profile\]\(http:\/\/www\.dongshengstone\.com\/en\/about\)/);
+  assert.match(llms, /东升官网发展历程\]\(http:\/\/www\.dongshengstone\.com\/zh\/baikefzlc\?categoryId=E5\)/);
+  assert.match(llms, /东升官网公司简介\]\(http:\/\/www\.dongshengstone\.com\/en\/about\)/);
   assert.match(llms, /Fujian Dongsheng Stone Industry Co\., Ltd\./);
   assert.match(llms, /当前库存及具体项目供货情况请向公司确认。/);
   assert.match(llms, /\[Stone Galleries\]\(https:\/\/dsmar\.com\/cases\/\):/);

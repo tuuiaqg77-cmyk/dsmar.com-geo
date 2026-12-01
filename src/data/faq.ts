@@ -1,11 +1,37 @@
 import { catalogProductCount } from "@/data/catalog";
 import { getTranslation, type Lang } from "@/lib/i18n";
 
-export const faqData = [
+export type FaqSource = {
+  name: Record<Lang, string>;
+  url: string;
+};
+
+export type FaqItem = {
+  questionKey: string;
+  answerKey: string;
+  sources?: FaqSource[];
+};
+
+type FaqGroup = {
+  categoryKey: string;
+  items: FaqItem[];
+};
+
+export const faqData: FaqGroup[] = [
   { categoryKey: "faq_category_natural", items: [
     { questionKey: "faq_natural_1_q", answerKey: "faq_natural_1_a" },
     { questionKey: "faq_natural_2_q", answerKey: "faq_natural_2_a" },
-    { questionKey: "faq_natural_3_q", answerKey: "faq_natural_3_a" },
+    {
+      questionKey: "faq_natural_3_q",
+      answerKey: "faq_natural_3_a",
+      sources: [{
+        name: {
+          zh: "Natural Stone Institute：大理石用途与特性",
+          en: "Natural Stone Institute: Marble, Onyx, & Serpentine",
+        },
+        url: "https://www.naturalstoneinstitute.org/consumers/varieties/marble/",
+      }],
+    },
     { questionKey: "faq_natural_4_q", answerKey: "faq_natural_4_a" },
   ] },
   { categoryKey: "faq_category_luxury", items: [
@@ -23,7 +49,17 @@ export const faqData = [
     { questionKey: "faq_quality_2_q", answerKey: "faq_quality_2_a" },
   ] },
   { categoryKey: "faq_category_maintenance", items: [
-    { questionKey: "faq_maintenance_1_q", answerKey: "faq_maintenance_1_a" },
+    {
+      questionKey: "faq_maintenance_1_q",
+      answerKey: "faq_maintenance_1_a",
+      sources: [{
+        name: {
+          zh: "Natural Stone Institute：天然石材清洁与养护",
+          en: "Natural Stone Institute: Care & Cleaning of Natural Stone",
+        },
+        url: "https://www.naturalstoneinstitute.org/consumers/care/",
+      }],
+    },
     { questionKey: "faq_maintenance_2_q", answerKey: "faq_maintenance_2_a" },
   ] },
   { categoryKey: "faq_category_dongsheng", items: [
@@ -33,7 +69,17 @@ export const faqData = [
     { questionKey: "faq_dongsheng_4_q", answerKey: "faq_dongsheng_4_a" },
   ] },
   { categoryKey: "faq_category_comparison", items: [
-    { questionKey: "faq_comparison_1_q", answerKey: "faq_comparison_1_a" },
+    {
+      questionKey: "faq_comparison_1_q",
+      answerKey: "faq_comparison_1_a",
+      sources: [{
+        name: {
+          zh: "美国国家公园管理局：了解岩石",
+          en: "U.S. National Park Service: Learning About Rocks",
+        },
+        url: "https://www.nps.gov/wica/learn/education/learning-about-rocks.htm",
+      }],
+    },
     { questionKey: "faq_comparison_2_q", answerKey: "faq_comparison_2_a" },
   ] },
   { categoryKey: "faq_category_application", items: [
@@ -48,4 +94,8 @@ export const faqData = [
 
 export function getFaqTranslation(lang: Lang, key: string) {
   return getTranslation(lang, key, { count: String(catalogProductCount) });
+}
+
+export function getFaqSources(item: FaqItem, lang: Lang) {
+  return item.sources?.map((source) => ({ name: source.name[lang], url: source.url })) ?? [];
 }

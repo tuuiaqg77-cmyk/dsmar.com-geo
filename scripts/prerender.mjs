@@ -119,12 +119,19 @@ try {
       "@id": `${url}#faq`,
       url,
       inLanguage: lang === "zh" ? "zh-CN" : "en",
-      mainEntity: faqData.flatMap(({ items }) => items.map(({ questionKey, answerKey }) => ({
+      mainEntity: faqData.flatMap(({ items }) => items.map(({ questionKey, answerKey, sources = [] }) => ({
         "@type": "Question",
         name: getFaqTranslation(lang, questionKey),
         acceptedAnswer: {
           "@type": "Answer",
           text: getFaqTranslation(lang, answerKey),
+          ...(sources.length ? {
+            citation: sources.map((source) => ({
+              "@type": "CreativeWork",
+              name: source.name[lang],
+              url: source.url,
+            })),
+          } : {}),
         },
       }))),
     };
@@ -234,10 +241,14 @@ try {
     ...faqData.flatMap((group) => [
       `### ${getFaqTranslation("en", group.categoryKey)}`,
       "",
-      ...group.items.flatMap(({ questionKey, answerKey }) => [
+      ...group.items.flatMap(({ questionKey, answerKey, sources = [] }) => [
         `#### ${getFaqTranslation("en", questionKey)}`,
         "",
         getFaqTranslation("en", answerKey),
+        ...(sources.length ? [
+          "",
+          `Sources: ${sources.map((source) => `[${source.name.en}](${source.url})`).join("; ")}`,
+        ] : []),
         "",
       ]),
     ]),
@@ -246,10 +257,14 @@ try {
     ...faqData.flatMap((group) => [
       `### ${getFaqTranslation("zh", group.categoryKey)}`,
       "",
-      ...group.items.flatMap(({ questionKey, answerKey }) => [
+      ...group.items.flatMap(({ questionKey, answerKey, sources = [] }) => [
         `#### ${getFaqTranslation("zh", questionKey)}`,
         "",
         getFaqTranslation("zh", answerKey),
+        ...(sources.length ? [
+          "",
+          `参考资料：${sources.map((source) => `[${source.name.zh}](${source.url})`).join("；")}`,
+        ] : []),
         "",
       ]),
     ]),

@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { responsiveImage } from "@/lib/images";
 import { useLang } from "@/lib/i18n";
-import { faqData, getFaqTranslation } from "@/data/faq";
+import { faqData, getFaqSources, getFaqTranslation } from "@/data/faq";
 
 export default function FAQ() {
   const { t, lang } = useLang();
@@ -34,19 +34,43 @@ export default function FAQ() {
                 {t(group.categoryKey)}
               </h2>
               <div className="space-y-3">
-                {group.items.map((item) => (
-                  <article
-                    key={item.questionKey}
-                    className="border border-black/5 bg-white px-6 py-5 transition-colors hover:border-black/10"
-                  >
-                    <h3 className="text-[#111111] text-[14px] font-semibold tracking-[0.03em]">
-                      {getFaqTranslation(lang, item.questionKey)}
-                    </h3>
-                    <p className="mt-3 text-[#111111]/60 text-[14px] leading-[1.8]">
-                      {getFaqTranslation(lang, item.answerKey)}
-                    </p>
-                  </article>
-                ))}
+                {group.items.map((item) => {
+                  const sources = getFaqSources(item, lang);
+                  return (
+                    <article
+                      key={item.questionKey}
+                      className="border border-black/5 bg-white px-6 py-5 transition-colors hover:border-black/10"
+                    >
+                      <h3 className="text-[#111111] text-[14px] font-semibold tracking-[0.03em]">
+                        {getFaqTranslation(lang, item.questionKey)}
+                      </h3>
+                      <p className="mt-3 text-[#111111]/60 text-[14px] leading-[1.8]">
+                        {getFaqTranslation(lang, item.answerKey)}
+                      </p>
+                      {sources.length > 0 && (
+                        <div className="mt-4 border-t border-black/5 pt-3">
+                          <p className="text-[11px] font-semibold tracking-[0.04em] text-[#111111]/45">
+                            {lang === "zh" ? "参考资料" : "Sources"}
+                          </p>
+                          <ul className="mt-1 space-y-1">
+                            {sources.map((source) => (
+                              <li key={source.url}>
+                                <a
+                                  href={source.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-[12px] text-[#e60012] underline underline-offset-2 hover:text-[#b8000e]"
+                                >
+                                  {source.name}
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
               </div>
             </div>
           ))}

@@ -140,6 +140,8 @@ test("GEO resources expose official pages and bilingual FAQ data", () => {
   assert.doesNotMatch(llms, /DIRECT GLOBAL QUARRY SOURCING|mine direct|quarry-to-space|global block sourcing/i);
   assert.match(llms, /The stone business began in 1992; the company was established in 2000/);
   assert.match(llms, /石材业务始于1992年；公司成立于2000年/);
+  assert.match(llms, /Official contact: phone \+86 139 5994 8672; email dongshengmarble@gmail\.com/);
+  assert.match(llms, /官方联系渠道：电话 \+86 139 5994 8672；邮箱 dongshengmarble@gmail\.com/);
   assert.match(llms, /Dongsheng company history timeline\]\(https:\/\/dsmar\.com\/about\/#company-history\)/);
   assert.match(llms, /Dongsheng company profile\]\(https:\/\/dsmar\.com\/about\/\)/);
   assert.match(llms, /东升官网发展历程\]\(https:\/\/dsmar\.com\/zh\/about\/#company-history\)/);
@@ -607,7 +609,7 @@ test("unknown URLs use a dedicated noindex 404 document instead of the homepage 
   const config = JSON.parse(await readFile(path.resolve("vercel.json"), "utf8"));
   const html = await readFile(path.join(dist, "404.html"), "utf8");
   const robotsTag = html.match(/<meta\s+name="robots"[^>]*>/i)?.[0] ?? "";
-  const wwwRedirect = config.redirects.find((redirect) => redirect.has?.some(({ type, value }) => type === "host" && value === "www\\.dsmar\\.com"));
+  const wwwRedirect = config.redirects.find((redirect) => redirect.has?.some(({ type, value }) => type === "host" && value === "www\.dsmar\.com"));
 
   assert.equal(config.rewrites?.length ?? 0, 0, "a catch-all SPA rewrite would turn unknown URLs into soft 404s");
   assert.equal(wwwRedirect?.destination, "https://dsmar.com/:path*", "www pages must redirect to the canonical apex host");

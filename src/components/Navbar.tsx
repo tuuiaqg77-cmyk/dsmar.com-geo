@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { trackConversion } from "@/lib/analytics";
 import { useLang } from "@/lib/i18n";
+import { localizedPath } from "@/lib/pageSeo";
 
 const ProductSearch = lazy(() => import("./ProductSearch"));
 
@@ -104,14 +105,8 @@ export default function Navbar() {
     setMenuOpen((open) => !open);
   }
 
-  function switchLanguage(nextLang: "zh" | "en") {
-    if (nextLang === lang) return;
-    const currentPath = window.location.pathname.replace(/^\/zh(?=\/|$)/, "") || "/";
-    const localizedPath = nextLang === "zh"
-      ? `/zh${currentPath === "/" ? "/" : currentPath}`
-      : currentPath;
-    window.location.assign(`${localizedPath}${window.location.search}${window.location.hash}`);
-  }
+  const languageHref = (nextLang: "zh" | "en") =>
+    `${localizedPath(location.pathname, nextLang)}${location.search}${location.hash}`;
 
   return (
     <>
@@ -125,11 +120,15 @@ export default function Navbar() {
               <span>{t("topbar_social")}</span>
               <span aria-hidden="true" className="text-black/20">|</span>
             </span>
-            <span className="flex items-center text-[12px] font-semibold">
-              <button onClick={() => switchLanguage("zh")} aria-label={lang === "zh" ? "当前语言：中文" : "切换到中文"} className={`min-w-[44px] min-h-[44px] ${lang === "zh" ? "text-[#e60012]" : "text-[#444]"}`}>简</button>
+            <nav aria-label={lang === "zh" ? "选择语言" : "Language selector"} className="flex items-center text-[12px] font-semibold">
+              {lang === "zh"
+                ? <span aria-current="page" aria-label="当前语言：中文" lang="zh-CN" className="inline-flex min-w-[44px] min-h-[44px] items-center justify-center text-[#e60012]">简</span>
+                : <a href={languageHref("zh")} hrefLang="zh-CN" lang="zh-CN" aria-label="切换到中文" className="inline-flex min-w-[44px] min-h-[44px] items-center justify-center text-[#444]">简</a>}
               <span aria-hidden="true" className="text-black/20">/</span>
-              <button onClick={() => switchLanguage("en")} aria-label={lang === "en" ? "Current language: English" : "Switch to English"} className={`min-w-[44px] min-h-[44px] ${lang === "en" ? "text-[#e60012]" : "text-[#444]"}`}>EN</button>
-            </span>
+              {lang === "en"
+                ? <span aria-current="page" aria-label="Current language: English" lang="en" className="inline-flex min-w-[44px] min-h-[44px] items-center justify-center text-[#e60012]">EN</span>
+                : <a href={languageHref("en")} hrefLang="en" lang="en" aria-label="Switch to English" className="inline-flex min-w-[44px] min-h-[44px] items-center justify-center text-[#444]">EN</a>}
+            </nav>
           </span>
         </div>
       </div>

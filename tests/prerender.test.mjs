@@ -454,6 +454,35 @@ test("English and Chinese homepages prerender every stone series link", async ()
   }
 });
 
+test("every prerendered page links to its equivalent in the other language", async () => {
+  const pages = [
+    ...manifest.routes.map((route) => ({
+      pathname: route.path,
+      alternatePath: `/zh${route.path === "/" ? "/" : route.path}`,
+      label: "切换到中文",
+    })),
+    ...manifest.localizedRoutes.map((route) => ({
+      pathname: route.path,
+      alternatePath: route.path.replace(/^\/zh(?=\/|$)/, "") || "/",
+      label: "Switch to English",
+    })),
+  ];
+
+  for (const page of pages) {
+    const html = await readFile(htmlPathForPath(page.pathname), "utf8");
+    const languageLink = [...html.matchAll(/<a\b[^>]*aria-label="(?:切换到中文|Switch to English)"[^>]*>/g)]
+      .map(([tag]) => tag)
+      .find((tag) => attribute(tag, "aria-label") === page.label);
+
+    assert.ok(languageLink, `${page.pathname} must render a language link in server HTML`);
+    assert.equal(
+      new URL(attribute(languageLink, "href"), "https://dsmar.com").pathname.replace(/\/+$/, "") || "/",
+      page.alternatePath.replace(/\/+$/, "") || "/",
+      `${page.pathname} language link must point to its equivalent page`,
+    );
+  }
+});
+
 test("organization address structured data follows the page language", async () => {
   const expectedAddresses = [
     ["/about/", {

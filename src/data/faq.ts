@@ -75,7 +75,17 @@ export const faqData: FaqGroup[] = [
     { questionKey: "faq_pricing_3_q", answerKey: "faq_pricing_3_a" },
   ] },
   { categoryKey: "faq_category_quality", items: [
-    { questionKey: "faq_quality_1_q", answerKey: "faq_quality_1_a" },
+    {
+      questionKey: "faq_quality_1_q",
+      answerKey: "faq_quality_1_a",
+      sources: [{
+        name: {
+          zh: "东升官网联系页面：确认产品质量要求",
+          en: "Dongsheng Contact Page: Confirm Product Quality Requirements",
+        },
+        url: "https://dsmar.com/contact/",
+      }],
+    },
     { questionKey: "faq_quality_2_q", answerKey: "faq_quality_2_a" },
   ] },
   { categoryKey: "faq_category_maintenance", items: [
@@ -158,7 +168,17 @@ export const faqData: FaqGroup[] = [
   ] },
   { categoryKey: "faq_category_export", items: [
     { questionKey: "faq_export_1_q", answerKey: "faq_export_1_a" },
-    { questionKey: "faq_export_2_q", answerKey: "faq_export_2_a" },
+    {
+      questionKey: "faq_export_2_q",
+      answerKey: "faq_export_2_a",
+      sources: [{
+        name: {
+          zh: "东升官网联系页面：确认出口包装与运输要求",
+          en: "Dongsheng Contact Page: Confirm Export Packing and Shipping Requirements",
+        },
+        url: "https://dsmar.com/contact/",
+      }],
+    },
   ] },
 ];
 

@@ -108,6 +108,7 @@ test("prerenders every declared route with unique SEO metadata and real page con
 test("Chinese static routes contain Chinese server-rendered copy and locale-specific SEO", async () => {
   assert.equal(localizedRouteByPath.size, manifest.localizedRoutes.length, "localized manifest paths must be unique");
   const headings = new Set();
+  const descriptions = new Set();
 
   for (const route of manifest.localizedRoutes) {
     const html = await readFile(htmlPath(route), "utf8");
@@ -124,6 +125,11 @@ test("Chinese static routes contain Chinese server-rendered copy and locale-spec
     const heading = headingText(html);
     assert.ok(!headings.has(heading), `${route.path} H1 must distinguish its page purpose`);
     headings.add(heading);
+    const descriptionTag = html.match(/<meta\s+name="description"[^>]*>/i)?.[0] ?? "";
+    const description = attribute(descriptionTag, "content");
+    assert.ok(description.length >= 35, `${route.path} Chinese description must explain the page beyond a short label`);
+    assert.ok(!descriptions.has(description), `${route.path} must have a page-specific description`);
+    descriptions.add(description);
     assert.ok(renderedContent.replace(/<[^>]+>/g, " ").trim().length > 60, `${route.path} must contain server-rendered page copy`);
   }
 
@@ -131,6 +137,13 @@ test("Chinese static routes contain Chinese server-rendered copy and locale-spec
   assert.match(home, /<title>东升大理石 \| 天然石材供应商<\/title>/);
   const contact = await readFile(htmlPathForPath("/zh/contact"), "utf8");
   assert.match(contact, /<title>联系东升大理石 \| 产品与项目询盘<\/title>/);
+  assert.match(contact, /规格尺寸、数量和交期/);
+  const catalog = await readFile(htmlPathForPath("/zh/catalog"), "utf8");
+  assert.match(catalog, /白色、米黄、灰色、深色、彩色及图案系列/);
+  const blog = await readFile(htmlPathForPath("/zh/blog"), "utf8");
+  assert.match(blog, /产品目录说明、石材养护建议与行业资讯/);
+  const search = await readFile(htmlPathForPath("/zh/search"), "utf8");
+  assert.match(search, /产品名称、编号或分类查找/);
 });
 
 test("sitemap contains exactly the indexable prerendered routes and no unverified collections", () => {

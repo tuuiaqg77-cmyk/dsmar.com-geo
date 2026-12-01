@@ -488,7 +488,9 @@ export function resolvePageSeo(inputPath: string, lang: Lang = "en"): PageSeo {
       : "Fujian Dongsheng Stone Industry Co., Ltd.: stone business since 1992; established in 2000 in Shuitou, Nan'an. It wholesales imported marble and granite blocks and processes slabs.";
   } else if (pathname === "/contact") {
     title = lang === "zh" ? "联系东升大理石 | 产品与项目询盘" : "Contact Dongsheng Marble | Product and Project Inquiries";
-    description = lang === "zh" ? "通过东升大理石官网提交产品、材料或项目相关询盘。" : "Send Dongsheng Marble an inquiry about products, materials, or a project.";
+    description = lang === "zh"
+      ? "联系东升大理石咨询天然石材产品，或提交项目材料、规格尺寸、数量和交期等需求。库存与报价需根据产品及项目要求进一步确认。"
+      : "Contact Dongsheng Marble about natural stone products or submit project details, including material, dimensions, quantity, and schedule. Availability and pricing require confirmation.";
   } else if (pathname === "/faq") {
     title = lang === "zh" ? "常见问题 | 东升大理石" : "Frequently Asked Questions | Dongsheng Marble";
     description = lang === "zh"
@@ -496,10 +498,14 @@ export function resolvePageSeo(inputPath: string, lang: Lang = "en"): PageSeo {
       : "Answers about natural marble vs. engineered stone, pricing, uses, buying, and care. Ask Dongsheng to confirm stock, specifications, and quotes.";
   } else if (pathname === "/blog") {
     title = lang === "zh" ? "石材资讯与文章 | 东升大理石" : "Stone Articles and News | Dongsheng Marble";
-    description = lang === "zh" ? "浏览东升大理石发布的石材知识、行业资讯与公司文章。" : "Browse stone knowledge, industry updates, and company articles published by Dongsheng Marble.";
+    description = lang === "zh"
+      ? "阅读东升大理石发布的产品目录说明、石材养护建议与行业资讯，查看与产品、展会和行业合作相关的公开信息。库存、价格及合作进展以引用来源为准。"
+      : "Read Dongsheng Marble articles on catalog information, stone care, industry news, products, trade fairs, and reported partnerships, with source links for public claims.";
   } else if (pathname === "/catalog") {
     title = lang === "zh" ? "天然石材产品目录 | 东升大理石" : "Natural Stone Product Catalog | Dongsheng Marble";
-    description = lang === "zh" ? "按色系浏览东升大理石目录中的产品分类与产品图片。" : "Browse Dongsheng Marble product categories and images by color collection.";
+    description = lang === "zh"
+      ? "浏览东升大理石天然石材目录，按白色、米黄、灰色、深色、彩色及图案系列查看产品图片与详情。具体规格、库存和报价请联系东升确认。"
+      : "Browse Dongsheng Marble's natural stone catalog by white, beige, grey, dark, colour, and patterned collections. View product images and details; confirm specifications and availability with Dongsheng.";
   } else if (pathname === "/cases") {
     title = lang === "zh" ? "石材图集 | 东升大理石" : "Stone Galleries | Dongsheng Marble";
     description = describeProjectGalleryIndex(lang);
@@ -512,7 +518,9 @@ export function resolvePageSeo(inputPath: string, lang: Lang = "en"): PageSeo {
       const tagline = getTranslation(lang, `catalog_product_${product.id}_tagline`);
       const categoryName = getTranslation(lang, `catalog_category_${category.key}_name`);
       title = `${name} ${lang === "zh" ? "天然石材" : "Natural Stone"} | ${brand}`;
-      description = `${name} — ${tagline} ${lang === "zh" ? `东升大理石 ${categoryName}产品。` : `A ${categoryName.toLowerCase()} catalog product from Dongsheng Marble.`}`;
+      description = lang === "zh"
+        ? `「${name}」${tagline}，是东升大理石${categoryName}天然石材目录中的产品。可浏览产品图片与详情；具体规格、库存和报价请联系东升确认。`
+        : `${name} — ${tagline} A ${categoryName.toLowerCase()} catalog product from Dongsheng Marble. View product images and details; confirm specifications, availability, and pricing with Dongsheng.`;
       image = product.cover;
     } else if (category) {
       const name = getTranslation(lang, `catalog_category_${category.key}_name`);
@@ -544,7 +552,9 @@ export function resolvePageSeo(inputPath: string, lang: Lang = "en"): PageSeo {
     if (projectCase) image = projectCase.cover;
   } else if (pathname === "/search") {
     title = lang === "zh" ? "产品搜索 | 东升大理石" : "Product Search | Dongsheng Marble";
-    description = lang === "zh" ? "搜索东升大理石产品目录。" : "Search the Dongsheng Marble product catalog.";
+    description = lang === "zh"
+      ? "搜索东升大理石产品目录，可按产品名称、编号或分类查找，并按石材类型和风格筛选。具体规格、库存和报价请联系东升确认。"
+      : "Search Dongsheng Marble's product catalog by name, code, or category, then filter by stone type and style. Confirm specifications, availability, and pricing with Dongsheng.";
   } else if (pathname === "/collections/marble") {
     title = lang === "zh" ? "东升大理石石材图集 | 东升大理石" : "Dongsheng Marble Stone Galleries";
     description = describeProjectGalleryIndex(lang);

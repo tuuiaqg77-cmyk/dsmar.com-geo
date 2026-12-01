@@ -11,6 +11,7 @@ const sitemap = await readFile(path.join(dist, "sitemap.xml"), "utf8");
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 const llms = await readFile(path.join(dist, "llms.txt"), "utf8");
 const faqResource = JSON.parse(await readFile(path.join(dist, "ai", "faq.json"), "utf8"));
+const catalogJson = JSON.parse(await readFile(path.join(dist, "ai", "catalog.json"), "utf8"));
 const articlesMarkdown = await readFile(path.join(dist, "ai", "articles.md"), "utf8");
 
 function htmlPath(route) {
@@ -166,10 +167,11 @@ test("GEO resources expose official pages and bilingual FAQ data", () => {
   assert.match(llms, /\[Stone Galleries\]\(https:\/\/dsmar\.com\/cases\/\):/);
   assert.match(llms, /\[石材图集\]\(https:\/\/dsmar\.com\/zh\/cases\/\):/);
   assert.doesNotMatch(llms, /Project cases|工程案例/);
-  for (const pathname of ["/about/", "/catalog/", "/cases/", "/faq/", "/blog/", "/contact/", "/ai/faq.json", "/ai/articles.md", "/sitemap.xml", "/zh/", "/zh/about/", "/zh/catalog/", "/zh/cases/", "/zh/faq/", "/zh/blog/", "/zh/contact/"]) {
+  for (const pathname of ["/about/", "/catalog/", "/cases/", "/faq/", "/blog/", "/contact/", "/ai/faq.json", "/ai/catalog.json", "/ai/articles.md", "/sitemap.xml", "/zh/", "/zh/about/", "/zh/catalog/", "/zh/cases/", "/zh/faq/", "/zh/blog/", "/zh/contact/"]) {
     assert.ok(llms.includes(`https://dsmar.com${pathname}`), `llms.txt must link to ${pathname}`);
   }
 
+  assert.match(llms, /Product catalog \(JSON\)/);
   assert.equal(faqResource["@context"], "https://schema.org");
   assert.equal(faqResource["@graph"].length, 2, "FAQ JSON-LD must keep the two language pages separate");
   const faqByLanguage = new Map(faqResource["@graph"].map((page) => [page.inLanguage, page]));
@@ -303,6 +305,60 @@ test("catalog and article collection pages enumerate their real bilingual page l
         });
     }
   }
+});
+
+test("machine-readable product catalog matches bilingual category, product, route, and image data", async () => {
+  assert.equal(catalogJson.version, "1.0");
+  assert.deepEqual(catalogJson.inLanguage, ["en", "zh-CN"]);
+  assert.deepEqual(catalogJson.source, {
+    en: "https://dsmar.com/catalog/",
+    zh: "https://dsmar.com/zh/catalog/",
+  });
+  assert.ok(catalogJson.note.en.includes("do not confirm current stock"));
+  assert.ok(catalogJson.note.zh.includes("不代表当前库存"));
+  assert.equal(catalogJson.category_count, catalogJson.categories.length);
+  assert.equal(catalogJson.categories.length, manifest.routes.filter((route) => /^\/catalog\/[^/]+$/.test(route.path)).length);
+  assert.equal(catalogJson.product_count, catalogJson.categories.reduce((count, category) => count + category.products.length, 0));
+
+  const productIds = new Set();
+  for (const category of catalogJson.categories) {
+    const categoryPath = `/catalog/${category.id}`;
+    assert.equal(category.url.en, canonicalForPath(categoryPath));
+    assert.equal(category.url.zh, canonicalForPath(`/zh${categoryPath}`));
+    assert.ok(category.name.en.trim() && category.name.zh.trim());
+    assert.ok(category.description.en.trim() && category.description.zh.trim());
+    assert.equal(category.product_count, category.products.length);
+
+    const categoryHtml = await readFile(htmlPathForPath(categoryPath), "utf8");
+    const categorySchema = schemasIn(categoryHtml).find((schema) => schema["@type"] === "CollectionPage");
+    const listedProducts = categorySchema?.mainEntity?.itemListElement ?? [];
+    assert.equal(listedProducts.length, category.products.length, `${category.id} JSON products must match the published category schema`);
+
+    for (const [index, product] of category.products.entries()) {
+      const productPath = `${categoryPath}/${product.id}`;
+      assert.ok(!productIds.has(product.id), `product id ${product.id} must be unique`);
+      productIds.add(product.id);
+      assert.ok(product.name.en.trim() && product.name.zh.trim());
+      assert.ok(product.description.en.trim() && product.description.zh.trim());
+      assert.equal(product.url.en, canonicalForPath(productPath));
+      assert.equal(product.url.zh, canonicalForPath(`/zh${productPath}`));
+      assert.ok(product.cover_image.startsWith("https://dsmar.com/"));
+      assert.ok(product.images.length > 0);
+      assert.equal(product.images[0], product.cover_image);
+      assert.ok(product.images.every((url) => url.startsWith("https://dsmar.com/")));
+      assert.ok(!("offers" in product) && !("price" in product) && !("availability" in product) && !("countryOfOrigin" in product));
+
+      const pageProduct = listedProducts[index]?.item;
+      assert.equal(pageProduct?.productID, product.id);
+      assert.equal(pageProduct?.name, product.name.en);
+      assert.equal(pageProduct?.description, product.description.en);
+      assert.equal(pageProduct?.url, product.url.en);
+      assert.deepEqual(product.images.slice(0, 4), pageProduct?.image, `${product.id} image list must begin with the images used in product structured data`);
+      await readFile(htmlPathForPath(productPath), "utf8");
+      await readFile(htmlPathForPath(`/zh${productPath}`), "utf8");
+    }
+  }
+  assert.ok(productIds.size > 30, "the JSON catalog must include the full published product range");
 });
 
 test("catalog category Product entries match localized product detail data", async () => {

@@ -138,6 +138,59 @@ try {
     if (translation === key) throw new Error(`Missing catalog translation: ${key}`);
     return translation;
   };
+  const catalogJson = {
+    version: "1.0",
+    name: "DONGSHENG MARBLE Natural Stone Catalog",
+    description: {
+      en: "A bilingual index of natural stone varieties and images published in the official Dongsheng Marble catalog.",
+      zh: "东升大理石官网发布的天然石材品种与图片双语目录。",
+    },
+    inLanguage: ["en", "zh-CN"],
+    source: {
+      en: `${siteUrl}/catalog/`,
+      zh: `${siteUrl}/zh/catalog/`,
+    },
+    note: {
+      en: "Catalog entries identify varieties shown on the website. They do not confirm current stock, dimensions, stone origin, finish, or price. Contact Dongsheng to confirm availability and project requirements.",
+      zh: "目录条目用于识别官网展示的品种，不代表当前库存、尺寸、石材产地、表面加工或价格。供货情况和项目要求请联系东升确认。",
+    },
+    category_count: catalogCategories.length,
+    product_count: catalogCategories.reduce((total, category) => total + category.products.length, 0),
+    categories: catalogCategories.map((category) => ({
+      id: category.key,
+      name: {
+        en: getCatalogTranslation("en", `catalog_category_${category.key}_name`),
+        zh: getCatalogTranslation("zh", `catalog_category_${category.key}_name`),
+      },
+      description: {
+        en: getCatalogTranslation("en", `catalog_category_${category.key}_desc`),
+        zh: getCatalogTranslation("zh", `catalog_category_${category.key}_desc`),
+      },
+      url: {
+        en: `${siteUrl}/catalog/${category.key}/`,
+        zh: `${siteUrl}/zh/catalog/${category.key}/`,
+      },
+      product_count: category.products.length,
+      products: category.products.map((product) => ({
+        id: product.id,
+        name: {
+          en: getCatalogTranslation("en", `catalog_product_${product.id}_name`),
+          zh: getCatalogTranslation("zh", `catalog_product_${product.id}_name`),
+        },
+        description: {
+          en: getCatalogTranslation("en", `catalog_product_${product.id}_tagline`),
+          zh: getCatalogTranslation("zh", `catalog_product_${product.id}_tagline`),
+        },
+        url: {
+          en: `${siteUrl}/catalog/${category.key}/${product.id}/`,
+          zh: `${siteUrl}/zh/catalog/${category.key}/${product.id}/`,
+        },
+        cover_image: new URL(product.cover, siteUrl).toString(),
+        images: [...new Set([product.cover, ...(product.images ?? [])])]
+          .map((imagePath) => new URL(imagePath, siteUrl).toString()),
+      })),
+    })),
+  };
   const catalogMarkdown = [
     "# DONGSHENG MARBLE Product Catalog",
     "",
@@ -269,6 +322,7 @@ try {
     "",
     "## Machine-readable data",
     `- [FAQ JSON-LD](${siteUrl}/ai/faq.json): Bilingual questions and answers published on the FAQ page.`,
+    `- [Product catalog (JSON)](${siteUrl}/ai/catalog.json): Structured bilingual categories, product names and descriptions, canonical pages, and published product images. Availability and specifications require confirmation.`,
     `- [Product catalog (Markdown)](${siteUrl}/ai/catalog.md): Bilingual product names, catalog descriptions, product pages, and images. Availability and specifications require confirmation.`,
     `- [FAQ (Markdown)](${siteUrl}/ai/faq.md): The published questions and answers in English and Chinese.`,
     `- [Articles (Markdown)](${siteUrl}/ai/articles.md): Bilingual article titles, publication dates, summaries, and cited sources.`,
@@ -280,6 +334,7 @@ try {
   await writeFile(path.join(dist, "prerender-manifest.json"), `${JSON.stringify({ routes: prerenderRoutes, localizedRoutes }, null, 2)}\n`);
   await mkdir(path.join(dist, "ai"), { recursive: true });
   await writeFile(path.join(dist, "ai", "faq.json"), `${JSON.stringify(faqResource, null, 2)}\n`);
+  await writeFile(path.join(dist, "ai", "catalog.json"), `${JSON.stringify(catalogJson, null, 2)}\n`);
   await writeFile(path.join(dist, "ai", "catalog.md"), `${catalogMarkdown}\n`);
   await writeFile(path.join(dist, "ai", "faq.md"), `${faqMarkdown}\n`);
   await writeFile(path.join(dist, "ai", "articles.md"), `${articlesMarkdown}\n`);

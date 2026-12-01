@@ -425,7 +425,17 @@ function makeStructuredData(pathname: string, lang: Lang, image: string, pageCop
       mainEntity: faqData.flatMap((group) => group.items.map((item) => ({
         "@type": "Question",
         name: getFaqTranslation(lang, item.questionKey),
-        acceptedAnswer: { "@type": "Answer", text: getFaqTranslation(lang, item.answerKey) },
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: getFaqTranslation(lang, item.answerKey),
+          ...(item.sources?.length ? {
+            citation: item.sources.map((source) => ({
+              "@type": "CreativeWork",
+              name: source.name[lang],
+              url: source.url,
+            })),
+          } : {}),
+        },
       }))),
     });
   }

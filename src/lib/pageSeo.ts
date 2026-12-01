@@ -491,7 +491,7 @@ export function resolvePageSeo(inputPath: string, lang: Lang = "en"): PageSeo {
   } else if (pathname.startsWith("/cases/")) {
     const projectCase = getProjectCase(pathname.slice("/cases/".length));
     const caseTitle = projectCase ? (lang === "zh" ? projectCase.name : projectCase.en) : (lang === "zh" ? "石材图集" : "Stone Gallery");
-    title = `${caseTitle} | ${brand}`;
+    title = lang === "zh" ? `${caseTitle}石材图集 | ${brand}` : `${caseTitle} Stone Gallery | ${brand}`;
     description = projectCase
       ? describeProjectCase(projectCase, lang)
       : (lang === "zh" ? `东升大理石官网展示的${caseTitle}石材图片。` : `Stone images for ${caseTitle} displayed on the Dongsheng Marble website.`);

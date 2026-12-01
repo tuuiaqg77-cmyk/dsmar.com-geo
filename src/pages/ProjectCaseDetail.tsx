@@ -47,6 +47,7 @@ export default function ProjectCaseDetail() {
   }
 
   const title = lang === "zh" ? projectCase.name : projectCase.en.toUpperCase();
+  const galleryHeading = lang === "zh" ? `${title}石材图集` : `${title} STONE GALLERY`;
   const description = describeProjectCase(projectCase, lang);
   return (
     <div className="bg-white">
@@ -55,8 +56,8 @@ export default function ProjectCaseDetail() {
         <div className="absolute inset-0 bg-black/45" />
         <div className="absolute inset-0 flex items-center justify-center px-6 text-center">
           <div>
-            <p className="text-white/85 text-[12px] font-bold tracking-[0.12em] uppercase">{lang === "zh" ? "石材图集" : "Stone gallery"}</p>
-            <h1 className="mt-3 text-white text-[clamp(2rem,5vw,3.5rem)] font-black">{title}</h1>
+            <p className="text-white/85 text-[12px] font-bold tracking-[0.12em] uppercase">{lang === "zh" ? "石材系列" : "Stone collection"}</p>
+            <h1 className="mt-3 text-white text-[clamp(2rem,5vw,3.5rem)] font-black">{galleryHeading}</h1>
           </div>
         </div>
       </section>

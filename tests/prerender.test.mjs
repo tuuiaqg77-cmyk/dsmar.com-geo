@@ -46,6 +46,11 @@ function decodeHtmlText(text) {
     .replace(/&gt;/g, ">");
 }
 
+function headingText(html) {
+  const heading = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? "";
+  return decodeHtmlText(heading.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim());
+}
+
 function attribute(tag, name) {
   return tag.match(new RegExp(`${name}="([^"]*)"`, "i"))?.[1] ?? "";
 }
@@ -70,6 +75,7 @@ test("prerenders every declared route with unique SEO metadata and real page con
   assert.equal(routeByPath.size, manifest.routes.length, "manifest routes must be unique");
 
   const titles = new Set();
+  const headings = new Set();
   for (const route of manifest.routes) {
     const html = await readFile(htmlPath(route), "utf8");
     const title = html.match(/<title>([^<]+)<\/title>/i)?.[1] ?? "";
@@ -86,6 +92,10 @@ test("prerenders every declared route with unique SEO metadata and real page con
     assert.ok(title, `${route.path} must have a title`);
     assert.ok(!titles.has(title), `${route.path} title must be unique`);
     titles.add(title);
+    const heading = headingText(html);
+    assert.ok(heading, `${route.path} must have an H1`);
+    assert.ok(!headings.has(heading), `${route.path} H1 must distinguish its page purpose`);
+    headings.add(heading);
     assert.ok(attribute(descriptionTag, "content"), `${route.path} must have a description`);
     assert.equal(attribute(canonicalTag, "href"), canonicalForPath(route.path), `${route.path} canonical`);
     assert.equal(attribute(html.match(/<html\b[^>]*>/i)?.[0] ?? "", "lang"), "en", `${route.path} document language`);
@@ -96,6 +106,7 @@ test("prerenders every declared route with unique SEO metadata and real page con
 
 test("Chinese static routes contain Chinese server-rendered copy and locale-specific SEO", async () => {
   assert.equal(localizedRouteByPath.size, manifest.localizedRoutes.length, "localized manifest paths must be unique");
+  const headings = new Set();
 
   for (const route of manifest.localizedRoutes) {
     const html = await readFile(htmlPath(route), "utf8");
@@ -109,6 +120,9 @@ test("Chinese static routes contain Chinese server-rendered copy and locale-spec
     assert.match(html, /<link\s+rel="alternate"\s+hreflang="zh-CN"[^>]*>/i, `${route.path} must identify its Chinese alternate`);
     assert.match(renderedContent, /[\u3400-\u9fff]/, `${route.path} must contain Chinese server-rendered content`);
     assert.equal([...html.matchAll(/<h1(?:\s|>)/gi)].length, 1, `${route.path} must have one H1`);
+    const heading = headingText(html);
+    assert.ok(!headings.has(heading), `${route.path} H1 must distinguish its page purpose`);
+    headings.add(heading);
     assert.ok(renderedContent.replace(/<[^>]+>/g, " ").trim().length > 60, `${route.path} must contain server-rendered page copy`);
   }
 
@@ -587,6 +601,24 @@ test("stone gallery index is discoverable and uses only real gallery data", asyn
   }
 });
 
+test("stone gallery detail titles and headings identify the gallery purpose", async () => {
+  const caseRoutes = manifest.routes.filter((route) => /^\/cases\/[^/]+$/.test(route.path));
+  assert.ok(caseRoutes.length > 10, "case detail routes must be prerendered");
+
+  for (const route of caseRoutes) {
+    const englishHtml = await readFile(htmlPath(route), "utf8");
+    const localizedPath = `/zh${route.path}`;
+    const chineseHtml = await readFile(htmlPathForPath(localizedPath), "utf8");
+    const englishHeading = headingText(englishHtml);
+    const chineseHeading = headingText(chineseHtml);
+
+    assert.match(englishHeading, / STONE GALLERY$/i, `${route.path} H1 must identify the stone gallery`);
+    assert.match(chineseHeading, /石材图集$/, `${localizedPath} H1 must identify the stone gallery`);
+    assert.match(englishHtml, /<title>[^<]+ Stone Gallery \| DONGSHENG MARBLE<\/title>/);
+    assert.match(chineseHtml, /<title>[^<]+石材图集 \| DONGSHENG MARBLE<\/title>/);
+  }
+});
+
 test("legacy collection URLs permanently redirect to current catalog and case pages", async () => {
   const config = JSON.parse(await readFile(path.resolve("vercel.json"), "utf8"));
   const redirects = new Map(config.redirects.map(({ source, destination, permanent }) => [source, { destination, permanent }]));
@@ -609,7 +641,7 @@ test("unknown URLs use a dedicated noindex 404 document instead of the homepage 
   const config = JSON.parse(await readFile(path.resolve("vercel.json"), "utf8"));
   const html = await readFile(path.join(dist, "404.html"), "utf8");
   const robotsTag = html.match(/<meta\s+name="robots"[^>]*>/i)?.[0] ?? "";
-  const wwwRedirect = config.redirects.find((redirect) => redirect.has?.some(({ type, value }) => type === "host" && value === "www\.dsmar\.com"));
+  const wwwRedirect = config.redirects.find((redirect) => redirect.has?.some(({ type, value }) => type === "host" && value === "www\\.dsmar\\.com"));
 
   assert.equal(config.rewrites?.length ?? 0, 0, "a catch-all SPA rewrite would turn unknown URLs into soft 404s");
   assert.equal(wwwRedirect?.destination, "https://dsmar.com/:path*", "www pages must redirect to the canonical apex host");

@@ -169,6 +169,14 @@ function makeStructuredData(pathname: string, lang: Lang, image: string, pageCop
       inLanguage: lang === "zh" ? "zh-CN" : "en",
       publisher: { "@id": `${siteUrl}/#organization` },
     },
+    {
+      "@context": "https://schema.org",
+      "@type": "Brand",
+      "@id": `${siteUrl}/#brand`,
+      name: brand,
+      url: siteUrl,
+      logo: absoluteUrl("/logo-en.png"),
+    },
   ];
 
   const segments = pathname.split("/").filter(Boolean);

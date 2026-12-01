@@ -331,6 +331,13 @@ test("catalog category Product entries match localized product detail data", asy
         assert.deepEqual(item.image, product.image, `${pathname} list entry images must match its detail page`);
         assert.deepEqual(item.brand, product.brand, `${pathname} list entry brand must match its detail page`);
         assert.equal(item.brand?.["@type"], "Brand", `${pathname} list entry must identify its brand`);
+        assert.equal(item.brand?.["@id"], "https://dsmar.com/#brand", `${pathname} products must use the canonical brand entity`);
+        for (const htmlToCheck of [html, productHtml]) {
+          const brand = schemasIn(htmlToCheck).find((schema) => schema["@type"] === "Brand" && schema["@id"] === item.brand["@id"]);
+          assert.ok(brand, `${pathname} must define the brand entity referenced by products`);
+          assert.equal(brand.name, "DONGSHENG MARBLE", `${pathname} must define the official displayed brand name`);
+          assert.equal(brand.url, "https://dsmar.com", `${pathname} must link the brand to the official site`);
+        }
         assert.ok(item.description.trim(), `${pathname} list entry must describe the product`);
       }
     }

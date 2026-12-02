@@ -196,6 +196,7 @@ test("GEO resources expose official pages and bilingual FAQ data", async () => {
     for (const item of page.mainEntity) {
       assert.ok(item.name.trim(), "FAQ question must be present");
       assert.ok(item.acceptedAnswer.text.trim(), "FAQ answer must be present");
+      assert.ok(item.acceptedAnswer.citation?.length, `${language} FAQ must cite a source for ${item.name}`);
     }
   }
   assert.ok(faqByLanguage.get("en").mainEntity.some(({ name }) => name.startsWith("What is the difference")));
@@ -204,6 +205,8 @@ test("GEO resources expose official pages and bilingual FAQ data", async () => {
   const expectedFaqCitations = [
     ["en", "What is luxury stone, and how is it different from ordinary marble?", "https://www.naturalstoneinstitute.org/consumers/varieties/definition/"],
     ["zh-CN", "什么是奢石？和普通大理石有什么区别？", "https://www.naturalstoneinstitute.org/consumers/varieties/definition/"],
+    ["en", "Why is luxury stone so expensive?", "https://edu.naturalstoneinstitute.org/education/catalog/detail.cfm?id=182"],
+    ["zh-CN", "奢石的价格为什么那么高？", "https://edu.naturalstoneinstitute.org/education/catalog/detail.cfm?id=182"],
     ["en", "Are natural fissures in marble considered defects?", "https://usenaturalstone.org/scientific-guide-shopping-stone/"],
     ["zh-CN", "大理石表面的天然裂纹是质量问题吗？", "https://usenaturalstone.org/scientific-guide-shopping-stone/"],
     ["en", "Which stone is suitable for hotel lobby flooring?", "https://www.naturalstoneinstitute.org/consumers/varieties/marble/"],
@@ -212,10 +215,14 @@ test("GEO resources expose official pages and bilingual FAQ data", async () => {
     ["zh-CN", "别墅装修不同区域石材怎么搭配？", "https://usenaturalstone.org/scientific-guide-shopping-stone/"],
     ["en", "What factors affect marble prices?", "https://www.naturalstoneinstitute.org/default/assets/file/powerpoint%20pdfs/nsi-supplier%20to%20buyer%20manual-ppt.pdf#page=7"],
     ["zh-CN", "影响大理石价格的主要因素有哪些？", "https://www.naturalstoneinstitute.org/default/assets/file/powerpoint%20pdfs/nsi-supplier%20to%20buyer%20manual-ppt.pdf#page=7"],
+    ["en", "What is the minimum order quantity for marble?", "https://edu.naturalstoneinstitute.org/education/catalog/detail.cfm?id=182"],
+    ["zh-CN", "大理石最小起订量是多少？", "https://edu.naturalstoneinstitute.org/education/catalog/detail.cfm?id=182"],
     ["en", "What is the process for importing stone from China?", "https://www.naturalstoneinstitute.org/default/assets/file/powerpoint%20pdfs/nsi-supplier%20to%20buyer%20manual-ppt.pdf"],
     ["zh-CN", "从中国进口石材的流程是怎样的？", "https://www.naturalstoneinstitute.org/default/assets/file/powerpoint%20pdfs/nsi-supplier%20to%20buyer%20manual-ppt.pdf"],
     ["en", "How can I request a quotation from Dongsheng?", "https://dsmar.com/contact/"],
     ["zh-CN", "如何获取东升大理石的产品报价？", "https://dsmar.com/zh/contact/"],
+    ["en", "What are the differences between light and dark stone?", "https://usenaturalstone.org/a-beginners_guide_stone_selection/"],
+    ["zh-CN", "深色石材和浅色石材各有什么特点？", "https://usenaturalstone.org/a-beginners_guide_stone_selection/"],
   ];
   for (const [language, question, citationUrl] of expectedFaqCitations) {
     const item = faqByLanguage.get(language).mainEntity.find(({ name }) => name === question);

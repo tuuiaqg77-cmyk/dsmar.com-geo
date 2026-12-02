@@ -87,7 +87,17 @@ export const faqData: FaqGroup[] = [
         url: "https://www.naturalstoneinstitute.org/consumers/varieties/definition/",
       }],
     },
-    { questionKey: "faq_luxury_2_q", answerKey: "faq_luxury_2_a" },
+    {
+      questionKey: "faq_luxury_2_q",
+      answerKey: "faq_luxury_2_a",
+      sources: [{
+        name: {
+          zh: "Natural Stone Institute：天然石材选材与价格因素",
+          en: "Natural Stone Institute: Specifying Natural Stone and Pricing Factors",
+        },
+        url: "https://edu.naturalstoneinstitute.org/education/catalog/detail.cfm?id=182",
+      }],
+    },
     {
       questionKey: "faq_luxury_3_q",
       answerKey: "faq_luxury_3_a",
@@ -124,7 +134,27 @@ export const faqData: FaqGroup[] = [
         url: "https://www.naturalstoneinstitute.org/default/assets/file/powerpoint%20pdfs/nsi-supplier%20to%20buyer%20manual-ppt.pdf#page=7",
       }],
     },
-    { questionKey: "faq_pricing_3_q", answerKey: "faq_pricing_3_a" },
+    {
+      questionKey: "faq_pricing_3_q",
+      answerKey: "faq_pricing_3_a",
+      sources: [
+        {
+          name: {
+            zh: "Natural Stone Institute：确认石材规格与可供数量",
+            en: "Natural Stone Institute: Confirming Stone Sizes and Available Quantities",
+          },
+          url: "https://edu.naturalstoneinstitute.org/education/catalog/detail.cfm?id=182",
+        },
+        {
+          name: {
+            zh: "东升官网联系页面：提交产品与项目需求",
+            en: "Dongsheng Contact Page: Product and Project Inquiries",
+          },
+          url: "https://dsmar.com/contact/",
+          localizedUrl: { zh: "https://dsmar.com/zh/contact/" },
+        },
+      ],
+    },
   ] },
   { categoryKey: "faq_category_quality", items: [
     {
@@ -232,7 +262,17 @@ export const faqData: FaqGroup[] = [
         url: "https://www.nps.gov/wica/learn/education/learning-about-rocks.htm",
       }],
     },
-    { questionKey: "faq_comparison_2_q", answerKey: "faq_comparison_2_a" },
+    {
+      questionKey: "faq_comparison_2_q",
+      answerKey: "faq_comparison_2_a",
+      sources: [{
+        name: {
+          zh: "UseNaturalStone：天然石材选材与实物样板",
+          en: "UseNaturalStone: Selecting Natural Stone and Reviewing Slabs",
+        },
+        url: "https://usenaturalstone.org/a-beginners_guide_stone_selection/",
+      }],
+    },
   ] },
   { categoryKey: "faq_category_application", items: [
     {
